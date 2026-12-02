@@ -119,6 +119,6 @@ const styles = StyleSheet.create({
   line: { textAlign: 'center' },
   stars: { flexDirection: 'row', gap: 6, marginTop: 4 },
   actions: { paddingHorizontal: gutter, paddingBottom: 34, gap: 4, alignItems: 'stretch' },
-  primary: { height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center' },
+  primary: { minHeight: 58, paddingVertical: 6, borderRadius: 29, alignItems: 'center', justifyContent: 'center' },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });

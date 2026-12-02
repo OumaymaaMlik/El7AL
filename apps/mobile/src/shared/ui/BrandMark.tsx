@@ -1,3 +1,4 @@
+import { MAX_FONT_SCALE } from '../theme/tokens';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useThemeStore } from '../store/useThemeStore';
@@ -12,7 +13,12 @@ export function BrandMark({ onDark = false }: { onDark?: boolean }) {
       <Svg width={22} height={30} viewBox="0 0 22 30">
         <Path d="M1 1h20v5.5L11.5 29H4.5l9-21.5H1z" fill={onDark ? colors.live : colors.logo} />
       </Svg>
-      <Text style={[styles.name, { color: onDark ? colors.onBrand : colors.accentText }]}>El 7al</Text>
+      <Text
+        maxFontSizeMultiplier={MAX_FONT_SCALE}
+        style={[styles.name, { color: onDark ? colors.onBrand : colors.accentText }]}
+      >
+        El 7al
+      </Text>
     </View>
   );
 }

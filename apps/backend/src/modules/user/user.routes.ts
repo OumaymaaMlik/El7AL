@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { testPush } from '../../services/pushNotification.service.js';
 import { updateUserProfile, getUserProfile } from '../auth/auth.service.js';
 import { deleteOwnAccount } from './accountDeletion.js';
 import { confirmEmailChange, requestEmailChange } from './emailChange.js';
@@ -51,6 +52,20 @@ export async function userRoutes(app: FastifyInstance) {
       } catch (err) {
         return reply.code(400).send({ success: false, error: messageOf(err) });
       }
+    },
+  );
+
+  // Lets someone check that their own phone receives notifications, and see why when it does not.
+  app.post(
+    '/push-test',
+    {
+      config: { rateLimit: { max: 5, timeWindow: '10 minutes' } },
+      schema: { tags: ['Users'], summary: 'Send a test notification to my phone', security: [{ bearerAuth: [] }] },
+      onRequest: [authenticate],
+    },
+    async (request, reply) => {
+      const { outcome, reason } = await testPush(currentUser(request).userId);
+      return reply.send({ success: true, data: { outcome, reason } });
     },
   );
 

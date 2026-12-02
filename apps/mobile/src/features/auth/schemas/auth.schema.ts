@@ -53,13 +53,13 @@ export interface RegisterClientInput {
 export interface RegisterProviderInput {
   fullName: string;
   phoneNumber: string;
-  email?: string;
+  email: string;
   password: string;
-  bio: string;
+  bio?: string;
   categoryIds: string[];
   vehicleType: string;
-  cinNumber: string;
-  cinFrontUrl: string;
-  cinBackUrl: string;
-  licenseNumber: string;
+  cinNumber?: string;
+  cinFrontUrl?: string;
+  cinBackUrl?: string;
+  licenseNumber?: string;
 }

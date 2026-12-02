@@ -7,7 +7,7 @@ import { Txt } from '../../../shared/ui/Txt';
 import { useThemeStore } from '../../../shared/store/useThemeStore';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
 import { numeralFont } from '../../../shared/theme/typography';
-import { gutter } from '../../../shared/theme/tokens';
+import { gutter, MAX_FONT_SCALE } from '../../../shared/theme/tokens';
 import { useTopPad } from '../../../shared/theme/useTopPad';
 import { formatAmount } from '../../../shared/utils/format';
 import { pickImageFromDevice } from '../../../shared/utils/imagePicker';
@@ -87,8 +87,12 @@ export function PayForm({ due, rib, paused, sending, onBack, onSend, history }: 
             <Lock size={16} color={colors.onBrandMuted} strokeWidth={2} />
           </View>
           <View style={styles.amountRow}>
-            <Text style={[styles.amountInput, { color: colors.onBrand }]}>{formatAmount(due)}</Text>
-            <Text style={[styles.unit, { color: colors.live }]}>{t('currency')}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.amountInput, { color: colors.onBrand }]}>
+              {formatAmount(due)}
+            </Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.unit, { color: colors.live }]}>
+              {t('currency')}
+            </Text>
           </View>
         </View>
 

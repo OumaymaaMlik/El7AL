@@ -33,7 +33,14 @@ export const styles = StyleSheet.create({
   body: { paddingHorizontal: gutter, paddingTop: 24, paddingBottom: 20, gap: 18 },
   title: { fontSize: 32, lineHeight: 34, letterSpacing: -0.5 },
   chips: { gap: 8 },
-  chip: { height: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, justifyContent: 'center' },
+  chip: {
+    minHeight: 40,
+    paddingVertical: 6,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    borderWidth: 1,
+    justifyContent: 'center',
+  },
   textArea: {
     minHeight: 140,
     borderWidth: 1.5,

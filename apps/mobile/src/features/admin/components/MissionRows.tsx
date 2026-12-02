@@ -6,7 +6,7 @@ import { StatusBadge } from '../../../shared/ui/StatusBadge';
 import { Hairline, Surface } from '../../../shared/ui/Surface';
 import { Txt } from '../../../shared/ui/Txt';
 import { space } from '../../../shared/theme/tokens';
-import { formatDate, missionBadge, toNumber } from '../../../shared/utils/format';
+import { formatAmount, formatDate, missionBadge, toNumber } from '../../../shared/utils/format';
 import { useThemeStore } from '../../../shared/store/useThemeStore';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
 import type { AdminMission } from '../schemas/admin.schema';
@@ -92,13 +92,56 @@ export function MissionList({
   );
 }
 
+/** The money of one job: the cash the client paid the artisan, and what the artisan owes or paid El 7al for it. */
+function moneyRows(mission: AdminMission, t: ReturnType<typeof useTranslation>['t']) {
+  const money = (n: number) => `${formatAmount(n)} ${t('currency')}`;
+  const rows: { label: string; value: React.ReactNode }[] = [];
+  const paid = toNumber(mission.declaredAmount);
+  if (paid !== null) rows.push({ label: t('clientPaid'), value: money(paid) });
+  const charge = mission.artisanCharge;
+  if (charge) {
+    const total = money(charge.commission + charge.activation);
+    const state = charge.unpaid > 0 ? t('chargeUnpaid').replace('{amount}', money(charge.unpaid)) : t('chargePaid');
+    const activation = charge.activation > 0 ? ` (${t('moneyActivation')} : ${money(charge.activation)})` : '';
+    rows.push({ label: t('artisanFee'), value: `${total}${activation} · ${state}` });
+  }
+  return rows;
+}
+
+/** The client's rating and comment, when there is one. */
+function reviewRows(
+  mission: AdminMission,
+  t: ReturnType<typeof useTranslation>['t'],
+  colors: ReturnType<typeof useThemeStore.getState>['colors'],
+) {
+  const rating = toNumber(mission.review?.rating);
+  const rows: { label: string; value: React.ReactNode }[] = [];
+  if (rating !== null) {
+    rows.push({
+      label: t('reviewShort'),
+      value: (
+        <View style={styles.reviewValue}>
+          <View style={styles.metaItem}>
+            <Star size={14} color={colors.star} fill={colors.star} />
+            <Txt variant="smallStrong">{t('ratingOutOfFive').replace('{n}', String(rating))}</Txt>
+          </View>
+          {Boolean(mission.review?.comment) && (
+            <Txt variant="small" color={colors.textSecondary}>
+              {mission.review?.comment}
+            </Txt>
+          )}
+        </View>
+      ),
+    });
+  }
+  return rows;
+}
+
 /** Label/value table with everything the admin needs to know about one mission. */
 export function MissionDetail({ mission }: { mission: AdminMission }) {
   const colors = useThemeStore((state) => state.colors);
   const { t, language } = useTranslation();
   const badge = missionBadge(mission.status, t);
-  const commission = commissionOf(mission, t);
-  const rating = toNumber(mission.review?.rating);
   const created = formatDate(mission.createdAt, language);
 
   const rows: { label: string; value: React.ReactNode }[] = [
@@ -122,25 +165,8 @@ export function MissionDetail({ mission }: { mission: AdminMission }) {
   if (mission.durationMinutes) {
     rows.push({ label: t('executionTime'), value: `${mission.durationMinutes} ${t('minutesShort')}` });
   }
-  if (commission) rows.push({ label: t('revenueLabel'), value: commission });
-  if (rating !== null) {
-    rows.push({
-      label: t('reviewShort'),
-      value: (
-        <View style={styles.reviewValue}>
-          <View style={styles.metaItem}>
-            <Star size={14} color={colors.star} fill={colors.star} />
-            <Txt variant="smallStrong">{t('ratingOutOfFive').replace('{n}', String(rating))}</Txt>
-          </View>
-          {Boolean(mission.review?.comment) && (
-            <Txt variant="small" color={colors.textSecondary}>
-              {mission.review?.comment}
-            </Txt>
-          )}
-        </View>
-      ),
-    });
-  }
+  rows.push(...moneyRows(mission, t));
+  rows.push(...reviewRows(mission, t, colors));
 
   return (
     <Surface style={{ backgroundColor: colors.background }}>

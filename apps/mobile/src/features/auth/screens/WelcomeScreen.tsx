@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 10, paddingHorizontal: gutter },
   ghost: {
     flex: 1,
-    height: 54,
+    minHeight: 54,
     borderRadius: 27,
     borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.4)',

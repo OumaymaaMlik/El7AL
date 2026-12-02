@@ -8,7 +8,7 @@ import { Txt } from '../../../shared/ui/Txt';
 import { useThemeStore } from '../../../shared/store/useThemeStore';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
 import { numeralFont } from '../../../shared/theme/typography';
-import { radius, space } from '../../../shared/theme/tokens';
+import { radius, space, MAX_FONT_SCALE } from '../../../shared/theme/tokens';
 import { ReportProblem } from './ReportProblem';
 
 interface DualCompletionModalProps {
@@ -77,8 +77,12 @@ export function DualCompletionModal({
         {hasAmount && (
           <View style={styles.amountBlock}>
             <View style={styles.amountRow} accessibilityLabel={`${shown} TND`}>
-              <Text style={[styles.amount, { color: colors.text }]}>{shownCounting}</Text>
-              <Text style={[styles.currency, { color: colors.accentText }]}>TND</Text>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.amount, { color: colors.text }]}>
+                {shownCounting}
+              </Text>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.currency, { color: colors.accentText }]}>
+                TND
+              </Text>
             </View>
             <View style={[styles.chip, { backgroundColor: colors.tint }]}>
               <Banknote size={16} color={colors.accentText} />

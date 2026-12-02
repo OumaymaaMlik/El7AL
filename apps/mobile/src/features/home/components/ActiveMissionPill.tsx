@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     start: gutter - 4,
     end: gutter - 4,
-    height: 56,
+    minHeight: 56,
     borderRadius: 28,
     flexDirection: 'row',
     alignItems: 'center',

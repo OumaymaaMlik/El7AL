@@ -28,7 +28,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, s
             style={[styles.segment, selected && { backgroundColor: colors.brand }]}
           >
             {option.icon?.(color)}
-            <Txt variant="smallStrong" color={color} numberOfLines={1}>
+            <Txt variant="smallStrong" color={color} numberOfLines={1} adjustsFontSizeToFit style={styles.label}>
               {option.label}
             </Txt>
           </Pressable>
@@ -45,8 +45,10 @@ const styles = StyleSheet.create({
     padding: 4,
     gap: 4,
   },
+  label: { flexShrink: 1 },
   segment: {
     flex: 1,
+    minWidth: 0,
     minHeight: hitTarget,
     flexDirection: 'row',
     alignItems: 'center',

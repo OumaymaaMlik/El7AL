@@ -150,12 +150,19 @@ const styles = StyleSheet.create({
   body: { textAlign: 'center', maxWidth: 300 },
   actions: { paddingHorizontal: gutter + 4, gap: 10 },
   primary: {
-    height: 56,
+    minHeight: 56,
     borderRadius: 28,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
   },
-  secondary: { height: 56, borderRadius: 28, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  secondary: {
+    minHeight: 56,
+    paddingVertical: 6,
+    borderRadius: 28,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Animated, NativeSyntheticEvent, StyleSheet, TextInput, TextInputKeyPressEventData, View } from 'react-native';
 import { useThemeStore } from '../../../shared/store/useThemeStore';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
-import { inputReset } from '../../../shared/theme/tokens';
+import { inputReset, MAX_FONT_SCALE } from '../../../shared/theme/tokens';
 import { numeralFont } from '../../../shared/theme/typography';
 
 interface Props {
@@ -67,6 +67,7 @@ export function CodeBoxes({ length, value, onChange, shakeKey = 0, autoFocus = t
         return (
           <View key={i} style={styles.cell}>
             <TextInput
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
               ref={(r) => {
                 refs.current[i] = r;
               }}

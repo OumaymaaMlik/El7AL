@@ -26,9 +26,23 @@
         "EXPO_PUBLIC_CLIENT_ENABLED": "false",
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
+    },
+    "ios-local": {
+      "extends": "production",
+      "ios": {
+        "credentialsSource": "local"
+      }
     }
   },
   "submit": {
-    "production": {}
+    "production": {},
+    "ios-local": {
+      "ios": {
+        "ascAppId": "6839410386",
+        "ascApiKeyPath": "C:/Users/nahal/Downloads/AuthKey_TLGRRT6N4H.p8",
+        "ascApiKeyId": "TLGRRT6N4H",
+        "ascApiKeyIssuerId": "83389520-0687-4157-af7a-da83bef030e3"
+      }
+    }
   }
 }

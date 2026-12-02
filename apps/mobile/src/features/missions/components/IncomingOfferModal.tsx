@@ -118,6 +118,6 @@ const styles = StyleSheet.create({
   timer: { alignItems: 'flex-end', gap: 2 },
   count: { fontFamily: numeralFont, fontSize: 22, lineHeight: 24, fontVariant: ['tabular-nums'] },
   buttons: { flexDirection: 'row', gap: 10 },
-  refuse: { flex: 1, height: 50 },
-  accept: { flex: 2, height: 50 },
+  refuse: { flex: 1, minHeight: 50, paddingVertical: 6 },
+  accept: { flex: 2, minHeight: 50, paddingVertical: 6 },
 });

@@ -1,14 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { api } from '../../services/api';
 import { EmptyState, Spinner } from './AdminUi';
 import type { AdminTopup } from './adminTypes';
 import { useAdminAction, useAdminData } from './useAdminData';
 import { TopupCard } from './TopupCard';
 import { RibCard } from './RibCard';
+import { TransferHistory } from './TransferHistory';
 
 export const TopupsTab: React.FC<{ onChanged: () => void }> = ({ onChanged }) => {
   const { data: topups, loading, reload } = useAdminData<AdminTopup[]>('/admin/topups/pending', []);
   const act = useAdminAction();
+  const [decisions, setDecisions] = useState(0);
 
   const decide = async (id: string, action: 'approve' | 'reject', receivedAmount?: number) => {
     const ok = await act(() => api.post(`/admin/topups/${id}/${action}`, receivedAmount ? { receivedAmount } : {}), {
@@ -17,6 +19,7 @@ export const TopupsTab: React.FC<{ onChanged: () => void }> = ({ onChanged }) =>
       type: action === 'approve' ? 'success' : 'warning',
     });
     if (ok) {
+      setDecisions((n) => n + 1);
       await reload();
       onChanged();
     }
@@ -40,6 +43,7 @@ export const TopupsTab: React.FC<{ onChanged: () => void }> = ({ onChanged }) =>
           ))}
         </div>
       )}
+      <TransferHistory version={decisions} />
     </div>
   );
 };

@@ -19,8 +19,10 @@ export function DocumentsStep({ form }: { form: RegisterWizard }) {
         label={t('cinNumberLabel')}
         placeholder="08765432"
         keyboardType="number-pad"
+        maxLength={8}
         value={form.cinNumber}
         onChangeText={form.setCinNumber}
+        error={form.errors.cin}
         icon={<ShieldCheck size={18} color={colors.textMuted} />}
       />
 
@@ -32,6 +34,11 @@ export function DocumentsStep({ form }: { form: RegisterWizard }) {
           <UploadBox label={t('cinFront')} uri={form.cinFrontUri} onPress={() => form.pickCin('front')} />
           <UploadBox label={t('cinBack')} uri={form.cinBackUri} onPress={() => form.pickCin('back')} />
         </View>
+        {Boolean(form.errors.cinPhoto) && (
+          <Txt variant="small" color={colors.dangerText}>
+            {form.errors.cinPhoto}
+          </Txt>
+        )}
       </View>
 
       <View style={[styles.note, { backgroundColor: colors.tint }]}>

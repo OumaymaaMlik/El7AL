@@ -2,7 +2,8 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { requestMission, acceptMission, cancelMission, relaunchMission } from './mission.service.js';
 import { getCandidateProviders } from './mission.matching.js';
 import { getMissionHistory, getMissionTotals, getMissionForUser } from './mission.queries.js';
-import { startRouteMission, arrivedAtMission, startWorkMission, dualConfirmMission } from './mission.progress.js';
+import { dualConfirmMission } from './mission.progress.js';
+import { artisanStepRoutes } from './mission.steps.routes.js';
 import { submitMissionReview } from './mission.review.js';
 import { markMessagesRead } from './mission.chat.js';
 import { authenticate, currentUser } from '../../utils/authGuards.js';
@@ -13,13 +14,6 @@ const ID_PARAMS = { type: 'object', properties: { id: { type: 'string' } } } as 
 const SECURED = [{ bearerAuth: [] }];
 
 const missionId = (request: FastifyRequest) => (request.params as { id: string }).id;
-
-/** The steps of a job, each one a button for the artisan: same shape, only the service call differs. */
-const ARTISAN_STEPS = [
-  { path: 'start-route', run: startRouteMission, summary: 'Artisan starts the trip (the client is told "on the way")' },
-  { path: 'arrived', run: arrivedAtMission, summary: 'Artisan arrives at the client (the client is told "arrived")' },
-  { path: 'start-work', run: startWorkMission, summary: 'Artisan starts work (IN_PROGRESS, the timer starts)' },
-] as const;
 
 export async function missionRoutes(app: FastifyInstance) {
   app.get(
@@ -104,16 +98,7 @@ export async function missionRoutes(app: FastifyInstance) {
       }),
   );
 
-  for (const step of ARTISAN_STEPS) {
-    app.post(
-      `/:id/${step.path}`,
-      {
-        schema: { tags: ['Missions'], summary: step.summary, security: SECURED, params: ID_PARAMS },
-        onRequest: [authenticate],
-      },
-      async (request, reply) => respond(reply, () => step.run(missionId(request), currentUser(request).userId)),
-    );
-  }
+  artisanStepRoutes(app);
 
   app.post(
     '/:id/dual-confirm',

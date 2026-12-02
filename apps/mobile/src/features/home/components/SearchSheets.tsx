@@ -184,6 +184,13 @@ const styles = StyleSheet.create({
   name: { fontSize: 17, lineHeight: 22 },
   eta: { minWidth: 64, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, alignItems: 'center' },
   etaValue: { fontFamily: numeralFont, fontSize: 30, lineHeight: 32 },
-  primary: { height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center' },
-  outline: { height: 54, borderRadius: 27, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  primary: { minHeight: 58, paddingVertical: 6, borderRadius: 29, alignItems: 'center', justifyContent: 'center' },
+  outline: {
+    minHeight: 54,
+    paddingVertical: 6,
+    borderRadius: 27,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

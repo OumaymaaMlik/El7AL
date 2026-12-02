@@ -1,3 +1,4 @@
+import { MAX_FONT_SCALE } from '../../../shared/theme/tokens';
 import type { LucideIcon } from 'lucide-react-native';
 import { View, Text, Pressable, Animated, Image } from 'react-native';
 import { CheckCircle2, AlertTriangle, XCircle, Bell, X, Zap } from 'lucide-react-native';
@@ -74,7 +75,9 @@ export function NotificationToast() {
                 <Image source={{ uri: avatarUrl }} style={styles.avatarImage} onError={() => setAvatarFailed(true)} />
               ) : (
                 <View style={styles.avatarFallback}>
-                  <Text style={styles.avatarInitials}>{initialsOf(senderName)}</Text>
+                  <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.avatarInitials}>
+                    {initialsOf(senderName)}
+                  </Text>
                 </View>
               )}
             </View>
@@ -82,13 +85,15 @@ export function NotificationToast() {
             {/* Sender Name & Message Body */}
             <View style={styles.chatContent}>
               <View style={styles.headerRow}>
-                <Text style={styles.senderTitle} numberOfLines={1}>
+                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.senderTitle} numberOfLines={1}>
                   {senderName}
                 </Text>
-                <Text style={styles.timestampText}>{t('now') || 'maintenant'}</Text>
+                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.timestampText}>
+                  {t('now') || 'maintenant'}
+                </Text>
               </View>
 
-              <Text style={styles.messageText} numberOfLines={1}>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.messageText} numberOfLines={1}>
                 {messageBody}
               </Text>
             </View>
@@ -117,9 +122,14 @@ export function NotificationToast() {
             </View>
 
             <View style={styles.smallContent}>
-              <Text style={styles.smallTitle} numberOfLines={1}>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.smallTitle} numberOfLines={1}>
                 {activeToast.title}
-                {Boolean(activeToast.message) && <Text style={styles.smallBody}> · {activeToast.message}</Text>}
+                {Boolean(activeToast.message) && (
+                  <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.smallBody}>
+                    {' '}
+                    · {activeToast.message}
+                  </Text>
+                )}
               </Text>
             </View>
 

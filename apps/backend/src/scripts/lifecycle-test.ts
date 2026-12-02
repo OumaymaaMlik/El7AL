@@ -178,6 +178,26 @@ async function main() {
     const stranger = await register('provider', 3, category.id);
     await db.user.updateMany({ where: { id: { in: [provider.id, stranger.id] } }, data: { status: 'ACTIVE' } });
 
+    const emptyCin = await call('POST', '/auth/register/provider', undefined, {
+      fullName: 'Empty Field',
+      phoneNumber: `+216${stamp.slice(-7)}8`,
+      email: `empty-${stamp}@example.invalid`,
+      password: 'Lifecycle#1',
+      categoryIds: [category.id],
+      cinNumber: '',
+    });
+    check(
+      'a refused field is named in plain words, not "Bad Request"',
+      emptyCin.status === 400 && String(emptyCin.body?.error).includes('CIN'),
+      JSON.stringify(emptyCin.body),
+    );
+    const pushCheck = await call('POST', '/users/push-test', provider.token, {});
+    check(
+      'the notification test says when a phone has no push address',
+      pushCheck.body?.data?.outcome === 'no-token',
+      JSON.stringify(pushCheck.body),
+    );
+
     // ---- Calls the web app makes outside the mission flow
     const cats = await call('GET', '/categories');
     check(
@@ -331,6 +351,16 @@ async function main() {
       String(outOfOrder.status),
     );
 
+    const tooFar = await call('POST', `/missions/${missionId}/arrived`, provider.token, {
+      lat: pickup.lat + 0.1,
+      lng: pickup.lng,
+    });
+    check(
+      'the artisan cannot say "arrived" 11 km away',
+      tooFar.status === 400 && String(tooFar.body?.error).includes('km'),
+      JSON.stringify(tooFar.body),
+    );
+
     const steps: [string, string][] = [
       ['start-route', 'EN_ROUTE'],
       ['arrived', 'ARRIVED'],
@@ -341,7 +371,8 @@ async function main() {
       const copies = collect(clientSocket, 'mission:status_update', (d) => d.status === expected);
       const providerCopies = collect(providerSocket, 'mission:status_update', (d) => d.status === expected);
       const chatLines = collect(clientSocket, 'chat:receive', (d) => d.system === true);
-      const res = await call('POST', `/missions/${missionId}/${route}`, provider.token);
+      const where = route === 'arrived' ? { lat: pickup.lat, lng: pickup.lng } : undefined;
+      const res = await call('POST', `/missions/${missionId}/${route}`, provider.token, where);
       check(
         `${route}: client sees ${expected}`,
         res.status === 200 && Boolean(await evt),
@@ -615,6 +646,17 @@ async function main() {
       JSON.stringify({ earned: weekMoney.body?.data?.earnedThisWeek, jobs: weekMoney.body?.data?.jobsThisWeek }),
     );
 
+    const adminMissions = await call('GET', '/admin/missions', adminToken);
+    const seen = (adminMissions.body?.data ?? []).find((m: any) => m.id === missionId);
+    check(
+      'the admin sees what the client paid and what the artisan was charged',
+      Number(seen?.declaredAmount) === 85.5 &&
+        seen?.artisanCharge?.commission === 30 &&
+        seen?.artisanCharge?.activation === 15 &&
+        seen?.artisanCharge?.unpaid === 45,
+      JSON.stringify({ declared: seen?.declaredAmount, charge: seen?.artisanCharge }),
+    );
+
     // ---- The admin changes the bank account; artisans see the new one at once
     const notAllowed = await call('PUT', '/admin/rib', provider.token, { rib: '1'.repeat(20) });
     check('only the admin can change the bank account', notAllowed.status === 403, String(notAllowed.status));
@@ -772,6 +814,16 @@ async function main() {
     );
     await db.walletCharge.delete({ where: { id: weekly.id } });
     await db.providerProfile.update({ where: { id: profile!.id }, data: { walletBalance: { increment: 30 } } });
+
+    const transferLog = await call('GET', '/admin/topups/history', adminToken);
+    const mine = (transferLog.body?.data ?? []).filter((t: any) => t.providerId === profile?.id);
+    check(
+      'the admin keeps the history of accepted transfers, with who decided and when',
+      mine.some((t: any) => t.status === 'APPROVED' && t.decidedAt && t.decidedBy),
+      JSON.stringify(mine.map((t: any) => [t.status, t.decidedBy])),
+    );
+    const noHistory = await call('GET', '/admin/topups/history', provider.token);
+    check('only the admin reads the transfer history', noHistory.status === 403, String(noHistory.status));
 
     // ---- A search that started while the artisan was offline reaches them when they come back
     await call('PUT', '/geo/provider/availability', provider.token, { isAvailable: false });

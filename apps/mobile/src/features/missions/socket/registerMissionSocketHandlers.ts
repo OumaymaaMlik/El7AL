@@ -1,3 +1,4 @@
+import { useWalletSignal } from '../../wallet/store/useWalletSignal';
 import { translate } from '../../../shared/store/useLanguageStore';
 import { getSocket, joinMissionRoom, leaveMissionRoom } from '../../../services/socket/socket.client';
 import { onServerEvent } from '../../../services/socket/typedEvents';
@@ -164,6 +165,7 @@ export function registerMissionSocketHandlers({ user, isProvider, router }: Sock
     const user = useAuthStore.getState().user;
     // Saving the same status gives the session a new object, which makes the home screen reload the profile.
     if (user) void useAuthStore.getState().setAccountStatus(user.status);
+    useWalletSignal.getState().changed();
     notify({
       type: 'SYSTEM',
       metadata: { opensPayments: true },

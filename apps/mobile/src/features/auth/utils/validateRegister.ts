@@ -6,6 +6,8 @@ export interface RegisterErrors {
   email?: string;
   password?: string;
   trades?: string;
+  cin?: string;
+  cinPhoto?: string;
   submit?: string;
 }
 
@@ -26,6 +28,14 @@ export function validateIdentity(
   const email = v.email.trim();
   if (!email) errors.email = t('errEmailRequired') || 'Veuillez saisir votre adresse e-mail.';
   else if (!EMAIL_RE.test(email)) errors.email = t('errEmailInvalid') || 'Adresse e-mail invalide.';
+  return errors;
+}
+
+/** The artisan's documents: the front of the identity card is needed to be verified; its number is optional. */
+export function validateDocuments(v: { cinNumber: string; cinFrontUri: string }, t: T): RegisterErrors {
+  const errors: RegisterErrors = {};
+  if (v.cinNumber && v.cinNumber.length !== 8) errors.cin = t('errCinDigits');
+  if (!v.cinFrontUri) errors.cinPhoto = t('errCinPhoto');
   return errors;
 }
 

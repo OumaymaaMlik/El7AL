@@ -13,7 +13,7 @@ import { useTranslation } from '../../../shared/store/useLanguageStore';
 import type { Coords } from '../../map/services/location';
 import { useMissionStore } from '../store/useMissionStore';
 import type { PrimaryAction } from './TrackingActions';
-import { tabBarHeight } from '../../../shared/theme/tokens';
+import { tabBarHeight, MAX_FONT_SCALE } from '../../../shared/theme/tokens';
 import { styles } from './MissionLive.styles';
 import { ReportProblem } from './ReportProblem';
 import { useTopPad } from '../../../shared/theme/useTopPad';
@@ -116,7 +116,9 @@ export function MissionLive({
           </Animated.View>
           {showEta && (
             <View style={styles.eta} accessible accessibilityLabel={`${etaMinutes} ${t('minutesShort')}`}>
-              <Text style={[styles.etaValue, { color: colors.live }]}>{etaMinutes}</Text>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.etaValue, { color: colors.live }]}>
+                {etaMinutes}
+              </Text>
               <Txt variant="smallStrong" color={colors.onBrandMuted}>
                 {t('minutesShort')}
               </Txt>

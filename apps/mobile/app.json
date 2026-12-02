@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "tn.el7al.connect",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,

@@ -7,7 +7,7 @@ import { Txt } from '../../../shared/ui/Txt';
 import { useThemeStore } from '../../../shared/store/useThemeStore';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
 import { numeralFont } from '../../../shared/theme/typography';
-import { hitTarget, radius, space } from '../../../shared/theme/tokens';
+import { hitTarget, radius, space, MAX_FONT_SCALE } from '../../../shared/theme/tokens';
 
 const MAX_DIGITS = 5;
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'] as const;
@@ -44,10 +44,15 @@ export function AmountSheet({ visible, onClose, onSend, loading = false }: Amoun
     <BottomSheet visible={visible} onClose={onClose} title={t('amountTitle')}>
       <View style={styles.body}>
         <View style={styles.amountRow} accessibilityLabel={`${value} TND`}>
-          <Text style={[styles.amount, { color: value > 0 ? colors.text : colors.textMuted }]}>
+          <Text
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+            style={[styles.amount, { color: value > 0 ? colors.text : colors.textMuted }]}
+          >
             {value > 0 ? digits : '0'}
           </Text>
-          <Text style={[styles.currency, { color: colors.textMuted }]}>TND</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.currency, { color: colors.textMuted }]}>
+            TND
+          </Text>
         </View>
         <View style={[styles.chip, { backgroundColor: colors.tint }]}>
           <Banknote size={16} color={colors.accentText} />
@@ -75,7 +80,9 @@ export function AmountSheet({ visible, onClose, onSend, loading = false }: Amoun
                 {key === 'del' ? (
                   <Delete size={24} color={colors.text} />
                 ) : (
-                  <Text style={[styles.keyText, { color: colors.text }]}>{key}</Text>
+                  <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.keyText, { color: colors.text }]}>
+                    {key}
+                  </Text>
                 )}
               </Pressable>
             ),

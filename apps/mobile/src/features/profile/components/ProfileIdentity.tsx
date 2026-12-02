@@ -51,7 +51,7 @@ export function ProfileIdentity({
           />
         </Pressable>
 
-        <View style={styles.flex}>
+        <View style={styles.who}>
           <Txt variant="heading" color={colors.onBrand} numberOfLines={1} style={styles.name}>
             {name || t('notProvided')}
           </Txt>
@@ -91,9 +91,9 @@ export function ProfileIdentity({
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, minWidth: 0 },
   card: { gap: 14, padding: 16, borderRadius: 24 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  top: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 14 },
+  who: { flex: 1, minWidth: 130 },
   tiles: { flexDirection: 'row', gap: 8 },
   tile: {
     flex: 1,
@@ -107,7 +107,8 @@ const styles = StyleSheet.create({
   tileValue: { fontFamily: numeralFont, fontSize: 20, lineHeight: 24 },
   name: { fontFamily: numeralFont, fontSize: 22, lineHeight: 26 },
   chip: {
-    height: 34,
+    minHeight: 34,
+    marginStart: 'auto',
     paddingHorizontal: 14,
     borderRadius: 17,
     justifyContent: 'center',

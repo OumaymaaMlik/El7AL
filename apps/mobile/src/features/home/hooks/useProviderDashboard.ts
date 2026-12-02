@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useWalletSignal } from '../../wallet/store/useWalletSignal';
 import type { Profile } from '../../profile/schemas/profile.schema';
 import { useAuthStore } from '../../auth';
 import { fetchProfile, useAvailability } from '../../profile';
@@ -30,6 +31,11 @@ export function useProviderDashboard(history: Mission[] | null, completedCount: 
       logger.warn('Fetch availability warning:', e);
     }
   }, [setProviderAvailable]);
+
+  const walletVersion = useWalletSignal((s) => s.version);
+  useEffect(() => {
+    if (walletVersion > 0) void load();
+  }, [walletVersion, load]);
 
   const { isAvailable: isProviderAvailable, toggle: toggleAvailability } = useAvailability();
 

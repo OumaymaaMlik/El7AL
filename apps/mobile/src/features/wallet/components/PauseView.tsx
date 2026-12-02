@@ -236,6 +236,13 @@ const styles = StyleSheet.create({
   dot: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   inner: { width: 12, height: 12, borderRadius: 6 },
   empty: { borderWidth: 2 },
-  primary: { height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
-  outline: { height: 54, borderRadius: 27, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  primary: { minHeight: 56, paddingVertical: 6, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  outline: {
+    minHeight: 54,
+    paddingVertical: 6,
+    borderRadius: 27,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

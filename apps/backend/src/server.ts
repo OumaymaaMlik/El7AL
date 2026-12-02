@@ -38,6 +38,22 @@ const HOST = '0.0.0.0';
 // Register Prometheus default metrics
 client.collectDefaultMetrics({ prefix: 'el7al_' });
 
+const FIELD_NAMES: Record<string, string> = {
+  fullName: 'nom et prénom',
+  phoneNumber: 'numéro de téléphone',
+  email: 'adresse e-mail',
+  password: 'mot de passe',
+  cinNumber: 'numéro de CIN (8 chiffres)',
+  categoryIds: 'métier',
+};
+
+function invalidFieldMessage(error: FastifyError) {
+  const first = error.validation?.[0];
+  const field = String(first?.params?.missingProperty ?? first?.instancePath?.split('/')[1] ?? '');
+  const name = FIELD_NAMES[field] ?? field;
+  return name ? `Vérifiez ce champ : ${name}.` : 'Certaines informations sont invalides. Vérifiez le formulaire.';
+}
+
 export async function buildServer() {
   // Who is told what (real-time events and push) lives in one module, fed by domain events.
   registerNotificationListeners();
@@ -53,6 +69,24 @@ export async function buildServer() {
       },
     },
   });
+
+  // Whatever fails inside a handler, the person gets a clean message, never a stack trace or an internal detail.
+  app.setErrorHandler((error: FastifyError, request, reply) => {
+    const status = error.statusCode && error.statusCode >= 400 ? error.statusCode : 500;
+    if (status >= 500) {
+      request.log.error({ err: error }, 'Unhandled error');
+      reportError(error, {
+        method: request.method,
+        url: request.url,
+        userId: (request.user as { userId?: string } | undefined)?.userId,
+      });
+    }
+    let message = status >= 500 ? 'Erreur interne du serveur. Réessayez dans un instant.' : error.message;
+    // A refused field: say which one in words, not in the checker's wording.
+    if (error.validation) message = invalidFieldMessage(error);
+    return reply.code(status).send({ success: false, error: message });
+  });
+  app.setNotFoundHandler((_request, reply) => reply.code(404).send({ success: false, error: 'Route not found' }));
 
   // Never serialize credentials, whatever a handler returns.
   app.addHook('preSerialization', async (request, _reply, payload) => {
@@ -149,24 +183,6 @@ export async function buildServer() {
   await app.register(disputeRoutes, { prefix: '/api/v1' });
 
   await app.register(systemRoutes);
-
-  // Whatever fails inside a handler, the person gets a clean message, never a stack trace or an internal detail.
-  app.setErrorHandler((error: FastifyError, request, reply) => {
-    const status = error.statusCode && error.statusCode >= 400 ? error.statusCode : 500;
-    if (status >= 500) {
-      request.log.error({ err: error }, 'Unhandled error');
-      reportError(error, {
-        method: request.method,
-        url: request.url,
-        userId: (request.user as { userId?: string } | undefined)?.userId,
-      });
-    }
-    return reply.code(status).send({
-      success: false,
-      error: status >= 500 ? 'Erreur interne du serveur. Réessayez dans un instant.' : error.message,
-    });
-  });
-  app.setNotFoundHandler((_request, reply) => reply.code(404).send({ success: false, error: 'Route not found' }));
 
   return app;
 }

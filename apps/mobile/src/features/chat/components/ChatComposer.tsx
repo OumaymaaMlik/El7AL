@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Mirrored } from '../../../shared/ui/Mirrored';
-import { inputReset, space } from '../../../shared/theme/tokens';
+import { inputReset, space, MAX_FONT_SCALE } from '../../../shared/theme/tokens';
 import { useType } from '../../../shared/theme/useType';
 import { useThemeStore } from '../../../shared/store/useThemeStore';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
@@ -34,6 +34,7 @@ export function ChatComposer({ onSend, bottomInset = 0 }: Props) {
       ]}
     >
       <TextInput
+        maxFontSizeMultiplier={MAX_FONT_SCALE}
         accessibilityLabel={t('typeMessage')}
         style={[
           type.body,

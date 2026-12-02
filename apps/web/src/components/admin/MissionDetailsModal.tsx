@@ -3,6 +3,7 @@ import { Star } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import { InfoTile } from './AdminUi';
 import type { AdminMission } from './adminTypes';
+import { MissionMoney } from './MissionMoney';
 
 /** One intervention seen by the admin: who, where, and the client's review if there is one. */
 export const MissionDetailsModal: React.FC<{ mission: AdminMission; onClose: () => void }> = ({ mission, onClose }) => (
@@ -20,6 +21,8 @@ export const MissionDetailsModal: React.FC<{ mission: AdminMission; onClose: () 
       </div>
 
       <InfoTile label="Adresse">{mission.addressText}</InfoTile>
+
+      <MissionMoney mission={mission} />
 
       {mission.review && (
         <div className="bg-amber-50 dark:bg-amber-950/40 p-3 rounded-2xl border border-amber-200 dark:border-amber-900/40 text-amber-900 dark:text-amber-300">

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { ProviderLayout } from '../layouts/ProviderLayout';
@@ -15,7 +15,7 @@ import { useWalletCopy } from '../lib/walletCopy';
 export const ProviderPayPage: React.FC = () => {
   const navigate = useNavigate();
   const copy = useWalletCopy();
-  const { due, rib, transfer, load } = useProviderStore();
+  const { due, blocked, rib, transfer, load } = useProviderStore();
   const [ready, setReady] = useState(false);
   const [resending, setResending] = useState(false);
 
@@ -24,6 +24,22 @@ export const ProviderPayPage: React.FC = () => {
   }, [load]);
 
   const showStatus = !resending && (transfer === 'pending' || transfer === 'refused');
+
+  // While a receipt waits, the decision must appear even if the live message was missed.
+  useEffect(() => {
+    if (transfer !== 'pending') return;
+    const timer = setInterval(() => void load(), 10000);
+    return () => clearInterval(timer);
+  }, [transfer, load]);
+
+  // The admin accepted the receipt while the artisan was waiting here: back to the home page (unless part of the
+  // amount is still overdue, in which case the form for the rest is shown).
+  const wasPending = useRef(false);
+  useEffect(() => {
+    if (!ready) return;
+    if (wasPending.current && transfer === 'approved' && !blocked) navigate('/provider/home');
+    wasPending.current = transfer === 'pending';
+  }, [ready, transfer, blocked, navigate]);
 
   return (
     <ProviderLayout>

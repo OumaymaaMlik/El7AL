@@ -1,3 +1,4 @@
+import { MAX_FONT_SCALE } from '../../../shared/theme/tokens';
 import { useMemo, useState } from 'react';
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -68,17 +69,25 @@ export function NotificationCenterModal({ visible, onClose }: Props) {
             </Pressable>
             {notifications.length > 0 && (
               <Pressable accessibilityRole="button" onPress={markAllAsRead} hitSlop={10}>
-                <Text style={[styles.actionMarkText, { color: palette.greenBrand }]}>{t('readAll')}</Text>
+                <Text
+                  maxFontSizeMultiplier={MAX_FONT_SCALE}
+                  style={[styles.actionMarkText, { color: palette.greenBrand }]}
+                >
+                  {t('readAll')}
+                </Text>
               </Pressable>
             )}
           </View>
 
           <View style={styles.header}>
-            <Text style={[styles.headerTitle, { color: palette.textTitle }]}>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.headerTitle, { color: palette.textTitle }]}>
               {t('notifications') || 'Notifications'}
             </Text>
             {totalUnread > 0 ? (
-              <Text style={[styles.headerUnread, { color: palette.unreadGreen }]}>
+              <Text
+                maxFontSizeMultiplier={MAX_FONT_SCALE}
+                style={[styles.headerUnread, { color: palette.unreadGreen }]}
+              >
                 {totalUnread} {t('unreadCountLabel')?.replace('{n}', '') || 'non lues'}
               </Text>
             ) : null}
@@ -87,7 +96,10 @@ export function NotificationCenterModal({ visible, onClose }: Props) {
           {notifications.length > 0 && (
             <View style={styles.actionsRow}>
               <Pressable accessibilityRole="button" onPress={() => setConfirmingClear(true)} style={styles.actionBtn}>
-                <Text style={[styles.actionClearText, { color: palette.redDanger }]}>
+                <Text
+                  maxFontSizeMultiplier={MAX_FONT_SCALE}
+                  style={[styles.actionClearText, { color: palette.redDanger }]}
+                >
                   {t('clearAll') || 'Tout effacer'}
                 </Text>
               </Pressable>
@@ -96,7 +108,7 @@ export function NotificationCenterModal({ visible, onClose }: Props) {
 
           {confirmingClear && (
             <View style={[styles.confirmBox, { backgroundColor: palette.confirmBg, borderColor: palette.redDanger }]}>
-              <Text style={[styles.confirmText, { color: palette.textTitle }]}>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.confirmText, { color: palette.textTitle }]}>
                 {t('clearAllConfirm') || 'Effacer toutes les notifications ?'}
               </Text>
               <View style={styles.confirmBtnRow}>
@@ -104,7 +116,10 @@ export function NotificationCenterModal({ visible, onClose }: Props) {
                   onPress={() => setConfirmingClear(false)}
                   style={[styles.confirmBtn, { backgroundColor: palette.cardBg }]}
                 >
-                  <Text style={[styles.confirmBtnCancelText, { color: palette.textTitle }]}>
+                  <Text
+                    maxFontSizeMultiplier={MAX_FONT_SCALE}
+                    style={[styles.confirmBtnCancelText, { color: palette.textTitle }]}
+                  >
                     {t('cancel') || 'Annuler'}
                   </Text>
                 </Pressable>
@@ -115,7 +130,9 @@ export function NotificationCenterModal({ visible, onClose }: Props) {
                   }}
                   style={[styles.confirmBtn, { backgroundColor: palette.redDanger }]}
                 >
-                  <Text style={styles.confirmBtnDeleteText}>{t('delete') || 'Effacer'}</Text>
+                  <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.confirmBtnDeleteText}>
+                    {t('delete') || 'Effacer'}
+                  </Text>
                 </Pressable>
               </View>
             </View>
@@ -131,17 +148,22 @@ export function NotificationCenterModal({ visible, onClose }: Props) {
                 <View style={[styles.emptyIconBox, { backgroundColor: palette.emptyIconBg }]}>
                   <Bell size={28} color={palette.textMuted} />
                 </View>
-                <Text style={[styles.emptyTitle, { color: palette.textTitle }]}>
+                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.emptyTitle, { color: palette.textTitle }]}>
                   {t('noNotifications') || 'Aucune notification'}
                 </Text>
-                <Text style={[styles.emptySub, { color: palette.textMuted }]}>
+                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.emptySub, { color: palette.textMuted }]}>
                   {t('noNotificationsSub') || 'Vous êtes à jour, rien à signaler.'}
                 </Text>
               </View>
             ) : (
               sections.map((section) => (
                 <View key={section.key} style={styles.sectionWrap}>
-                  <Text style={[styles.sectionTitle, { color: palette.textMuted }]}>{section.title}</Text>
+                  <Text
+                    maxFontSizeMultiplier={MAX_FONT_SCALE}
+                    style={[styles.sectionTitle, { color: palette.textMuted }]}
+                  >
+                    {section.title}
+                  </Text>
                   <View style={styles.sectionList}>
                     {section.items.map((item) => (
                       <NotificationRow
@@ -186,13 +208,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     height: 44,
   },
-  actionBtn: { height: 44, justifyContent: 'center' },
+  actionBtn: { minHeight: 44, paddingVertical: 6, justifyContent: 'center' },
   actionMarkText: { fontSize: 14, fontWeight: '700' },
   actionClearText: { fontSize: 14, fontWeight: '600' },
   confirmBox: { marginHorizontal: 20, marginBottom: 8, padding: 12, borderRadius: 12, borderWidth: 1, gap: 8 },
   confirmText: { fontSize: 14, fontWeight: '600' },
   confirmBtnRow: { flexDirection: 'row', gap: 10 },
-  confirmBtn: { flex: 1, height: 44, borderRadius: 8, justifyContent: 'center', alignItems: 'center' },
+  confirmBtn: {
+    flex: 1,
+    minHeight: 44,
+    paddingVertical: 6,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   confirmBtnCancelText: { fontSize: 13, fontWeight: '600' },
   confirmBtnDeleteText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
   scrollArea: { flex: 1 },

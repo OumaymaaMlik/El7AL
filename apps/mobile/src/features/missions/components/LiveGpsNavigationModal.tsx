@@ -7,7 +7,7 @@ import { Txt } from '../../../shared/ui/Txt';
 import { useThemeStore } from '../../../shared/store/useThemeStore';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
 import { numeralFont } from '../../../shared/theme/typography';
-import { space } from '../../../shared/theme/tokens';
+import { space, MAX_FONT_SCALE } from '../../../shared/theme/tokens';
 import { logger } from '../../../shared/utils/logger';
 
 interface LiveGpsNavigationModalProps {
@@ -118,10 +118,17 @@ function Metric({ label, value, unit }: { label: string; value?: number; unit: s
         {label}
       </Txt>
       <View style={styles.metricValue}>
-        <Text style={[styles.numeral, { color: hasValue ? colors.text : colors.textMuted }]}>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          style={[styles.numeral, { color: hasValue ? colors.text : colors.textMuted }]}
+        >
           {hasValue ? value : '—'}
         </Text>
-        {hasValue && <Text style={[styles.unit, { color: colors.textSecondary }]}>{unit}</Text>}
+        {hasValue && (
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.unit, { color: colors.textSecondary }]}>
+            {unit}
+          </Text>
+        )}
       </View>
     </View>
   );

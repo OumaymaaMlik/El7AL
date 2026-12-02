@@ -131,7 +131,7 @@ export function SlideToAct({ label, onComplete, loading = false, disabled = fals
       {...pan.panHandlers}
     >
       <Animated.View style={[styles.labelWrap, { opacity: labelOpacity }]} pointerEvents="none">
-        <Txt variant="bodyStrong" color={textColor} numberOfLines={1}>
+        <Txt variant="bodyStrong" color={textColor} numberOfLines={2} adjustsFontSizeToFit style={styles.labelText}>
           {label}
         </Txt>
       </Animated.View>
@@ -177,5 +177,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  labelText: { textAlign: 'center' },
   flip: { transform: [{ scaleX: -1 }] },
 });

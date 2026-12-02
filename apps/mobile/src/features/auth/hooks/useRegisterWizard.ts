@@ -13,7 +13,7 @@ import { registerClient, registerProvider, sendEmailVerification, uploadDocument
 import { useRegisterCategories } from './useRegisterCategories';
 import { useAuthStore } from '../store/useAuthStore';
 import { formatTunisianPhone, toTunisianE164 } from '../utils/phone';
-import { hasErrors, validateIdentity, type RegisterErrors } from '../utils/validateRegister';
+import { hasErrors, validateDocuments, validateIdentity, type RegisterErrors } from '../utils/validateRegister';
 
 type RegisterRole = 'CLIENT' | 'PROVIDER';
 export const REGISTER_STEP_COUNT = 3;
@@ -78,6 +78,7 @@ export function useRegisterWizard(initialRole: RegisterRole) {
   const pickCin = async (side: 'front' | 'back') => {
     const uri = await pickImageFromDevice();
     if (!uri) return;
+    clearError('cinPhoto');
     if (side === 'front') setCinFrontUri(uri);
     else setCinBackUri(uri);
   };
@@ -122,14 +123,22 @@ export function useRegisterWizard(initialRole: RegisterRole) {
     return false;
   };
 
-  const uploadIfLocal = async (uri: string, name: string) => {
-    if (!uri.startsWith('file:')) return uri;
-    try {
-      return (await uploadDocument(uri, name)) ?? uri;
-    } catch (e) {
-      logger.warn(`${name} upload fallback:`, e);
-      return uri;
-    }
+  /** The server address of a picked photo (nothing when none was picked). A failed upload stops the sign-up. */
+  const uploadPhoto = async (uri: string, name: string): Promise<string | undefined> => {
+    if (!uri) return undefined;
+    if (uri.startsWith('http')) return uri;
+    const url = await uploadDocument(uri, name).catch((e) => {
+      logger.warn(`${name} upload failed:`, e);
+      return null;
+    });
+    if (!url) throw new Error(t('errUploadPhoto'));
+    return url;
+  };
+
+  const checkDocuments = (): boolean => {
+    const next = validateDocuments({ cinNumber, cinFrontUri }, t);
+    setErrors(next);
+    return !hasErrors(next);
   };
 
   const performRegister = async () => {
@@ -151,26 +160,28 @@ export function useRegisterWizard(initialRole: RegisterRole) {
         flashToast({ title: t('accountCreatedTitle'), message: t('accountCreatedClient'), tone: 'success' });
         router.replace(homeRouteFor(user.role));
       } else {
-        const cinFrontUrl = await uploadIfLocal(cinFrontUri, 'cin_front.jpg');
-        const cinBackUrl = await uploadIfLocal(cinBackUri, 'cin_back.jpg');
+        const cinFrontUrl = await uploadPhoto(cinFrontUri, 'cin_front.jpg');
+        const cinBackUrl = await uploadPhoto(cinBackUri, 'cin_back.jpg');
         const { token, refreshToken, user } = await registerProvider({
           fullName,
           phoneNumber,
-          email: email.trim() || undefined,
+          email: email.trim(),
           password,
-          bio,
+          // Optional fields left empty are not sent: the server refuses an empty identity number.
+          bio: bio.trim() || undefined,
           categoryIds: selectedCategoryIds,
           vehicleType,
-          cinNumber,
+          cinNumber: cinNumber || undefined,
           cinFrontUrl,
           cinBackUrl,
-          licenseNumber,
+          licenseNumber: licenseNumber.trim() || undefined,
         });
         await setSession(token, user, refreshToken);
         router.replace(ROUTES.docsSent);
       }
     } catch (err) {
-      setErrors({ submit: getApiErrorMessage(err, t('errRegisterFailed')) });
+      const own = err instanceof Error && err.message === t('errUploadPhoto') ? err.message : null;
+      setErrors({ submit: own ?? getApiErrorMessage(err, t('errRegisterFailed')) });
     } finally {
       setLoading(false);
       hideLoading();
@@ -188,12 +199,9 @@ export function useRegisterWizard(initialRole: RegisterRole) {
       return;
     }
 
-    const cleanEmail = email.trim();
-    if (!cleanEmail) {
-      await performRegister();
-      return;
-    }
+    if (isProvider && !checkDocuments()) return;
 
+    const cleanEmail = email.trim();
     setLoading(true);
     showLoading(t('loadingSendingCode'), t('loadingSendingVerification'));
     try {
@@ -243,7 +251,10 @@ export function useRegisterWizard(initialRole: RegisterRole) {
     setDefaultAddress,
     setBio,
     setVehicleType,
-    setCinNumber,
+    setCinNumber: (text: string) => {
+      setCinNumber(text.replace(/\D/g, '').slice(0, 8));
+      clearError('cin');
+    },
     setLicenseNumber,
     setOtpVisible,
     setMapOpen,

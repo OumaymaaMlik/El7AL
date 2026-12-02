@@ -6,13 +6,13 @@ export interface Position {
 }
 
 /** One position fix, or null when the browser refuses or has no location. */
-export function getPosition(timeoutMs = 8000): Promise<Position | null> {
+export function getPosition(timeoutMs = 8000, precise = false): Promise<Position | null> {
   return new Promise((resolve) => {
     if (!navigator.geolocation) return resolve(null);
     navigator.geolocation.getCurrentPosition(
       (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
       () => resolve(null),
-      { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: 30000 },
+      { enableHighAccuracy: precise, timeout: timeoutMs, maximumAge: precise ? 0 : 30000 },
     );
   });
 }

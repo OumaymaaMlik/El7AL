@@ -2,8 +2,9 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useThemeStore } from '../store/useThemeStore';
 import { numeralFont } from '../theme/typography';
-import { space } from '../theme/tokens';
+import { space, MAX_FONT_SCALE } from '../theme/tokens';
 import { Txt } from './Txt';
+import { useCompact } from '../theme/useCompact';
 
 /** Shown in place of a figure that is not available. Never invent a number. */
 const EMPTY_VALUE = '—';
@@ -25,20 +26,37 @@ interface StatCellProps {
 export function StatCell({ label, value, unit, hint, adornment }: StatCellProps) {
   const colors = useThemeStore((state) => state.colors);
   const isEmpty = value === EMPTY_VALUE;
+  // Up to three figures share a row: below this width the large numerals do not fit.
+  const compact = useCompact(400);
   return (
     <View
-      style={styles.cell}
+      style={[styles.cell, compact && styles.cellCompact]}
       accessible
       accessibilityLabel={`${label}: ${isEmpty ? '' : value} ${unit ?? ''} ${hint ?? ''}`}
     >
-      <Txt variant="small" color={colors.textMuted} numberOfLines={2}>
+      <Txt variant="small" color={colors.textMuted} numberOfLines={3}>
         {label}
       </Txt>
       <View style={styles.valueRow}>
-        <Text style={[styles.value, isEmpty && styles.valueEmpty, { color: isEmpty ? colors.textMuted : colors.text }]}>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          style={[
+            styles.value,
+            compact && styles.valueCompact,
+            isEmpty && styles.valueEmpty,
+            { color: isEmpty ? colors.textMuted : colors.text },
+          ]}
+        >
           {value}
         </Text>
-        {Boolean(unit) && <Text style={[styles.unit, { color: colors.textSecondary }]}>{unit}</Text>}
+        {Boolean(unit) && (
+          <Text
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+            style={[styles.unit, compact && styles.unitCompact, { color: colors.textSecondary }]}
+          >
+            {unit}
+          </Text>
+        )}
         {adornment}
       </View>
       {Boolean(hint) && (
@@ -56,7 +74,11 @@ const styles = StyleSheet.create({
     padding: space.lg,
     gap: space.xs,
   },
+  cellCompact: { padding: space.md },
+  valueCompact: { fontSize: 26, lineHeight: 32 },
+  unitCompact: { fontSize: 14, lineHeight: 32 },
   valueRow: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'baseline',
     gap: 6,

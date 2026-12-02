@@ -3,7 +3,7 @@ import { noSelect } from '../../../shared/theme/webStyles';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { gutter, space, tabBarHeight } from '../../../shared/theme/tokens';
+import { gutter, space, tabBarHeight, MAX_FONT_SCALE } from '../../../shared/theme/tokens';
 import { useType } from '../../../shared/theme/useType';
 import { InstagramPullToRefresh } from '../../../shared/ui/InstagramPullToRefresh';
 import { joinUserRoom } from '../../../services/socket/socket.client';
@@ -139,13 +139,17 @@ export function HomeScreen() {
           <>
             <View>
               <View style={styles.titleRow}>
-                <Text style={[styles.sectionTitle, { color: colors.text, fontFamily: type.title.fontFamily }]}>
+                <Text
+                  maxFontSizeMultiplier={MAX_FONT_SCALE}
+                  style={[styles.sectionTitle, { color: colors.text, fontFamily: type.title.fontFamily }]}
+                >
                   {t('whichService')}
                 </Text>
                 {onlineTotal > 0 && (
                   <View style={styles.onlineNow}>
                     <LiveDot />
                     <Text
+                      maxFontSizeMultiplier={MAX_FONT_SCALE}
                       style={[
                         styles.onlineText,
                         { color: colors.textMuted, fontFamily: type.captionStrong.fontFamily },

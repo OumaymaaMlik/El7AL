@@ -1,3 +1,4 @@
+import { MAX_FONT_SCALE } from '../theme/tokens';
 import { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { numeralFont } from '../theme/typography';
@@ -34,7 +35,10 @@ export function Avatar({ uri, name, size = 72, failed = false, onError, tint }: 
       {showImage ? (
         <Image source={{ uri: uri as string }} style={styles.image} onError={handleError} />
       ) : (
-        <Text style={[styles.text, { color: tint?.color ?? colors.onBrand, fontSize: size * 0.39 }]}>
+        <Text
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          style={[styles.text, { color: tint?.color ?? colors.onBrand, fontSize: size * 0.39 }]}
+        >
           {initialsOf(name)}
         </Text>
       )}

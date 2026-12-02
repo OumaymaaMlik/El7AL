@@ -71,7 +71,15 @@ export function CancelMissionDialog({ visible, cancelling, isProvider, onClose, 
 
 const styles = StyleSheet.create({
   list: { gap: 8 },
-  radio: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 52, paddingHorizontal: 16, borderRadius: 16 },
+  radio: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 52,
+    paddingVertical: 6,
+    paddingHorizontal: 16,
+    borderRadius: 16,
+  },
   dot: { width: 20, height: 20, borderRadius: 10 },
   buttons: { flexDirection: 'row', gap: 10, paddingTop: 6 },
   half: { flex: 1 },

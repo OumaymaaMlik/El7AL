@@ -120,7 +120,8 @@ const styles = StyleSheet.create({
     zIndex: 99,
   },
   hint: {
-    height: 66,
+    minHeight: 66,
+    paddingVertical: 6,
     borderRadius: 33,
     flexDirection: 'row',
     alignItems: 'center',
@@ -128,7 +129,8 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   notify: {
-    height: 56,
+    minHeight: 56,
+    paddingVertical: 6,
     borderRadius: 28,
     flexDirection: 'row',
     alignItems: 'center',

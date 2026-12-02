@@ -10,6 +10,7 @@ import type { AdminMission, Topup } from '../schemas/admin.schema';
 import { MissionList } from './MissionRows';
 import { TopupCard } from './TopupCard';
 import { RibCard } from './RibCard';
+import { TransferHistory } from './TransferHistory';
 import { styles } from './AdminTabs.styles';
 
 /** Placeholder rows shown while a list loads for the first time. */
@@ -65,6 +66,7 @@ export function TopupsTab({ topups, loading, actions }: { topups: Topup[]; loadi
     <View style={styles.list}>
       <RibCard />
       {list()}
+      <TransferHistory waiting={topups.length} />
     </View>
   );
 }

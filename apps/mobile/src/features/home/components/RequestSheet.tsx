@@ -11,7 +11,7 @@ import { toolForCategory } from '../../../shared/ui/art/toolArt';
 import { useThemeStore } from '../../../shared/store/useThemeStore';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
 import { useType } from '../../../shared/theme/useType';
-import { inputReset } from '../../../shared/theme/tokens';
+import { inputReset, MAX_FONT_SCALE } from '../../../shared/theme/tokens';
 import { styles } from './RequestSheet.styles';
 import { numeralFont } from '../../../shared/theme/typography';
 import { useTopPad } from '../../../shared/theme/useTopPad';
@@ -132,6 +132,7 @@ export function RequestSheet({
 
           <View>
             <TextInput
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
               accessibilityLabel={t('fieldProblem')}
               style={[
                 type.body,
@@ -171,6 +172,7 @@ export function RequestSheet({
                 </Txt>
                 {editingAddress ? (
                   <TextInput
+                    maxFontSizeMultiplier={MAX_FONT_SCALE}
                     autoFocus
                     accessibilityLabel={t('fieldAddress')}
                     style={[type.bodyStrong, styles.addressInput, inputReset, { color: colors.text }]}

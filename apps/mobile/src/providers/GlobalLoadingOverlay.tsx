@@ -1,3 +1,4 @@
+import { MAX_FONT_SCALE } from '../shared/theme/tokens';
 import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Modal, Animated, Easing, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -127,27 +128,37 @@ export const GlobalLoadingOverlay: React.FC = () => {
         </View>
 
         {/* Brand Name */}
-        <Text style={styles.brandTitle}>
-          El <Text style={styles.brandAccent}>7</Text>al
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.brandTitle}>
+          El{' '}
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.brandAccent}>
+            7
+          </Text>
+          al
         </Text>
 
         {/* Action Message + Dynamic Subtitle */}
         <View style={styles.textContainer}>
           <View style={styles.messageRow}>
-            <Text style={styles.messageText}>{message}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.messageText}>
+              {message}
+            </Text>
             <View style={styles.dotsRow}>
               <Animated.View style={[styles.dot, { opacity: dot1Opacity }]} />
               <Animated.View style={[styles.dot, { opacity: dot2Opacity }]} />
               <Animated.View style={[styles.dot, { opacity: dot3Opacity }]} />
             </View>
           </View>
-          <Text style={styles.subText}>{sub}</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.subText}>
+            {sub}
+          </Text>
         </View>
 
         {/* Bottom 24/7 Emergency Badge */}
         <View style={styles.bottomBadge}>
           <View style={styles.badgeSquare} />
-          <Text style={styles.badgeText}>DÉPANNAGE D'URGENCE 24/7</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.badgeText}>
+            DÉPANNAGE D'URGENCE 24/7
+          </Text>
         </View>
       </View>
     </Modal>

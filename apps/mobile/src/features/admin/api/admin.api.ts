@@ -8,6 +8,7 @@ import {
   disputeSchema,
   pendingProviderSchema,
   topupSchema,
+  transferSchema,
   type UserRoleFilter,
 } from '../schemas/admin.schema';
 
@@ -28,6 +29,7 @@ export const fetchPendingProviders = () => getData('/admin/providers/pending', z
 export const fetchMissions = () => getData('/admin/missions', z.array(adminMissionSchema));
 export const fetchCategories = () => getData('/admin/categories', z.array(adminCategorySchema));
 export const fetchPendingTopups = () => getData('/admin/topups/pending', z.array(topupSchema));
+export const fetchTransferHistory = () => getData('/admin/topups/history', z.array(transferSchema));
 export const fetchDisputes = () => getData('/admin/disputes', z.array(disputeSchema));
 export const fetchUserMissions = (userId: string) =>
   getData(`/admin/users/${userId}/missions`, z.array(adminMissionSchema));

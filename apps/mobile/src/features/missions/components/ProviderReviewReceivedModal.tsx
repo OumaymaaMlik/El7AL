@@ -7,7 +7,7 @@ import { Txt } from '../../../shared/ui/Txt';
 import { useThemeStore } from '../../../shared/store/useThemeStore';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
 import { numeralFont } from '../../../shared/theme/typography';
-import { space } from '../../../shared/theme/tokens';
+import { space, MAX_FONT_SCALE } from '../../../shared/theme/tokens';
 
 interface ProviderReviewReceivedModalProps {
   visible: boolean;
@@ -45,8 +45,12 @@ export function ProviderReviewReceivedModal({ visible, data, onClose }: Provider
             {t('directPaymentValidated')}
           </Txt>
           <View style={styles.amountValue}>
-            <Text style={[styles.amount, { color: colors.text }]}>{data.amount || '0'}</Text>
-            <Text style={[styles.currency, { color: colors.textSecondary }]}>{t('currency')}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.amount, { color: colors.text }]}>
+              {data.amount || '0'}
+            </Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.currency, { color: colors.textSecondary }]}>
+              {t('currency')}
+            </Text>
           </View>
         </View>
 

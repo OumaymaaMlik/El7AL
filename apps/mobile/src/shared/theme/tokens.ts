@@ -78,3 +78,9 @@ export const layout = {
   /** Radius of an icon tile inside a card: the card radius (24) minus its padding (14). */
   tileRadius: 10,
 } as const;
+
+/**
+ * How far the phone's "text size" setting may enlarge the app's text. Beyond this, labels collide and leave their
+ * buttons on narrow phones.
+ */
+export const MAX_FONT_SCALE = 1.2;

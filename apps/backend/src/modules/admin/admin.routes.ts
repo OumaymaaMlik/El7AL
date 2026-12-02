@@ -6,7 +6,14 @@ import { getAllUsers, updateUserStatus, getPendingProviders, verifyProvider } fr
 import { deleteAccountAsAdmin } from '../user/accountDeletion.js';
 import { getAllMissions, getUserMissions, getPlatformStats } from './admin.activity.service.js';
 import { getCategories, createCategory, updateCategory, deleteCategory } from './admin.catalog.service.js';
-import { getPendingTopups, approveTopup, rejectTopup, getDisputes, resolveDispute } from './admin.finance.service.js';
+import {
+  getPendingTopups,
+  getTopupHistory,
+  approveTopup,
+  rejectTopup,
+  getDisputes,
+  resolveDispute,
+} from './admin.finance.service.js';
 
 import { changeRib, currentRib } from '../wallet/wallet.rib.js';
 
@@ -113,6 +120,10 @@ export async function adminRoutes(app: FastifyInstance) {
   // ---- Bank transfers
   app.get('/topups/pending', admin('Bank transfers waiting for validation'), async (_request, reply) =>
     respond(reply, getPendingTopups),
+  );
+
+  app.get('/topups/history', admin('Every bank transfer and what was decided'), async (_request, reply) =>
+    respond(reply, getTopupHistory),
   );
 
   app.post(

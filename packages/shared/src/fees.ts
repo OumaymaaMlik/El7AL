@@ -5,3 +5,6 @@ export const COMMISSION_FEE_TND = 30;
 
 /** Charged once, together with the commission of the artisan's first completed mission (15 + 30 = 45 TND). */
 export const ACTIVATION_FEE_TND = 15;
+
+/** An artisan may say "I am here" only within this distance of the client's address. */
+export const ARRIVAL_RADIUS_METERS = 100;

@@ -12,6 +12,14 @@ web-build/
 .env
 .env.local
 .env.*.local
+# Signing keys and certificates: never in git
+credentials.json
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+*.certSigningRequest
+*.key
 
 # Logs
 *.log

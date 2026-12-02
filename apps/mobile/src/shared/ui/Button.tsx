@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, Text, StyleSheet, ActivityIndicator, ViewStyle, TextStyle, StyleProp } from 'react-native';
 import { useThemeStore } from '../store/useThemeStore';
 import { useType } from '../theme/useType';
-import { buttonHeight, radius, space } from '../theme/tokens';
+import { buttonHeight, radius, space, MAX_FONT_SCALE } from '../theme/tokens';
 
 interface ButtonProps {
   title: string;
@@ -80,8 +80,9 @@ export function Button({
         <>
           {iconPosition === 'left' && icon}
           <Text
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
             style={[type.button, vStyles.text, styles.text, textStyle]}
-            numberOfLines={1}
+            numberOfLines={2}
             adjustsFontSizeToFit
             minimumFontScale={0.8}
           >
@@ -96,7 +97,8 @@ export function Button({
 
 const styles = StyleSheet.create({
   button: {
-    height: buttonHeight,
+    minHeight: buttonHeight,
+    paddingVertical: space.sm,
     borderRadius: radius.full,
     flexDirection: 'row',
     alignItems: 'center',
@@ -113,5 +115,6 @@ const styles = StyleSheet.create({
   },
   text: {
     flexShrink: 1,
+    textAlign: 'center',
   },
 });

@@ -61,6 +61,10 @@ export interface AdminMission {
   status: string;
   addressText: string;
   commissionFee?: number | string | null;
+  /** The cash the client paid the artisan. */
+  declaredAmount?: number | string | null;
+  /** What the job cost the artisan, and the part still unpaid. */
+  artisanCharge?: { commission: number; activation: number; unpaid: number } | null;
   startedAt?: string;
   completedAt?: string;
   category?: { name: string } | null;
@@ -79,6 +83,14 @@ export interface AdminTopup {
   overdue?: number;
   receiptPhotoUrl?: string;
   provider?: { user?: { fullName: string; phoneNumber: string } } | null;
+}
+
+export interface AdminTransfer extends AdminTopup {
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  receivedAmount?: number | string | null;
+  createdAt: string;
+  decidedAt?: string | null;
+  decidedBy?: string | null;
 }
 
 export interface AdminDispute {

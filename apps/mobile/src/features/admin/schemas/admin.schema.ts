@@ -22,6 +22,8 @@ export type AdminUser = z.infer<typeof adminUserSchema>;
 export const adminMissionSchema = missionSchema.extend({
   durationMinutes: z.any().optional(),
   commissionFee: z.any().optional(),
+  /** What the job cost the artisan, and the part still unpaid. */
+  artisanCharge: z.object({ commission: z.number(), activation: z.number(), unpaid: z.number() }).nullish(),
 });
 export type AdminMission = z.infer<typeof adminMissionSchema>;
 
@@ -47,6 +49,15 @@ export const topupSchema = z
   })
   .passthrough();
 export type Topup = z.infer<typeof topupSchema>;
+
+export const transferSchema = topupSchema.extend({
+  status: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
+  receivedAmount: z.any().optional(),
+  createdAt: z.string(),
+  decidedAt: z.string().nullish(),
+  decidedBy: z.string().nullish(),
+});
+export type Transfer = z.infer<typeof transferSchema>;
 
 const partySchema = z
   .object({ user: z.object({ fullName: z.string().nullish(), phoneNumber: z.string().nullish() }).nullish() })

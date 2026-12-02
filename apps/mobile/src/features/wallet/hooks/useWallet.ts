@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AppState } from 'react-native';
+import { useWalletSignal } from '../store/useWalletSignal';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
 import { getApiErrorMessage } from '../../../shared/utils/apiError';
 import { toNumber } from '../../../shared/utils/format';
@@ -26,6 +28,7 @@ function summarize(loaded: Wallet | null) {
     transfers,
     charges: wallet.charges ?? [],
     rib: wallet.rib ?? null,
+    blocked: Boolean(wallet.blocked),
   };
 }
 
@@ -47,9 +50,23 @@ export function useWallet() {
     }
   }, []);
 
+  const version = useWalletSignal((s) => s.version);
   useEffect(() => {
     void load();
-  }, [load]);
+  }, [load, version]);
+
+  // While a receipt waits for El 7al, the decision must appear even if the live message was missed (phone asleep,
+  // network cut): read again every few seconds and when the app comes back to the front.
+  const waiting = wallet?.transactions[0]?.status === 'PENDING';
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => void load(), 10000);
+    const app = AppState.addEventListener('change', (state) => state === 'active' && void load());
+    return () => {
+      clearInterval(timer);
+      app.remove();
+    };
+  }, [waiting, load]);
 
   /** Uploads the receipt photo, then sends it. Returns true when the request was accepted. */
   const send = async (photoUri: string): Promise<boolean> => {

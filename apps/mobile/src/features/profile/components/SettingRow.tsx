@@ -22,7 +22,7 @@ export function SettingRow({ Icon, label, right, onPress }: Props) {
       <View style={[styles.tile, { backgroundColor: colors.tint }]}>
         <Icon size={18} color={colors.accentText} />
       </View>
-      <Txt variant="bodyStrong" style={styles.label} numberOfLines={1}>
+      <Txt variant="bodyStrong" style={styles.label} numberOfLines={2}>
         {label}
       </Txt>
       {right}

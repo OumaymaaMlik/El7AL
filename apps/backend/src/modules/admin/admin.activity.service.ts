@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { db } from '../../config/db.js';
+import { chargesByMission } from './admin.money.js';
 import { AccountStatus, MissionStatus, TransactionStatus, UserRole } from '@el7al/shared';
 
 const PERSON = { select: { id: true, fullName: true, phoneNumber: true, email: true } };
@@ -17,8 +18,11 @@ function durationOf(m: { startedAt: Date | null; completedAt: Date | null }): nu
   return Math.max(1, Math.round((m.completedAt.getTime() - m.startedAt.getTime()) / 60000));
 }
 
-const withDuration = <T extends { startedAt: Date | null; completedAt: Date | null }>(missions: T[]) =>
-  missions.map((m) => ({ ...m, durationMinutes: durationOf(m) }));
+/** Each job with its duration and what the artisan was charged for it. */
+async function withFigures<T extends { id: string; startedAt: Date | null; completedAt: Date | null }>(missions: T[]) {
+  const charges = await chargesByMission(missions.map((m) => m.id));
+  return missions.map((m) => ({ ...m, durationMinutes: durationOf(m), artisanCharge: charges.get(m.id) ?? null }));
+}
 
 /** Every intervention of the platform, newest first, with who did it and how long it took. */
 export async function getAllMissions(status?: string) {
@@ -27,7 +31,7 @@ export async function getAllMissions(status?: string) {
     orderBy: { createdAt: 'desc' },
     include: WITH_PEOPLE,
   });
-  return withDuration(missions);
+  return withFigures(missions);
 }
 
 /** The interventions of one account, as a client or as an artisan. */
@@ -46,7 +50,7 @@ export async function getUserMissions(userId: string) {
     orderBy: { createdAt: 'desc' },
     include: WITH_PEOPLE,
   });
-  return withDuration(missions);
+  return withFigures(missions);
 }
 
 /** Money really received: confirmed bank transfers since `since` (all time when omitted). */

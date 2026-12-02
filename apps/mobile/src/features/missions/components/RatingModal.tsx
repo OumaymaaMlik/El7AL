@@ -6,7 +6,7 @@ import { Dialog } from '../../../shared/ui/Dialog';
 import { useThemeStore } from '../../../shared/store/useThemeStore';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
 import { useType } from '../../../shared/theme/useType';
-import { hitTarget, inputReset, radius, space } from '../../../shared/theme/tokens';
+import { hitTarget, inputReset, radius, space, MAX_FONT_SCALE } from '../../../shared/theme/tokens';
 
 interface RatingModalProps {
   visible: boolean;
@@ -55,6 +55,7 @@ export function RatingModal({ visible, onSubmit, onClose, loading = false }: Rat
       </View>
 
       <TextInput
+        maxFontSizeMultiplier={MAX_FONT_SCALE}
         accessibilityLabel={t('writeComment')}
         style={[
           type.body,

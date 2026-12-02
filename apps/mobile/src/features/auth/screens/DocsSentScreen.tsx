@@ -126,5 +126,5 @@ const styles = StyleSheet.create({
   title: { fontFamily: numeralFont, textAlign: 'center' },
   body: { textAlign: 'center', maxWidth: 300 },
   actions: { paddingHorizontal: gutter + 4, paddingBottom: 34 },
-  button: { height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  button: { minHeight: 56, paddingVertical: 6, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
 });

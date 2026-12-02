@@ -19,6 +19,25 @@ export async function getPendingTopups() {
   );
 }
 
+/** Every receipt ever sent, whatever was decided, newest first: the admin's record of the transfers. */
+export async function getTopupHistory() {
+  const topups = await db.topupTransaction.findMany({
+    include: { provider: { include: { user: { select: { fullName: true, phoneNumber: true } } } } },
+    orderBy: { createdAt: 'desc' },
+    take: 200,
+  });
+  const admins = await db.user.findMany({
+    where: { id: { in: topups.map((t) => t.validatedBy).filter((id): id is string => Boolean(id)) } },
+    select: { id: true, fullName: true },
+  });
+  const nameOf = new Map(admins.map((a) => [a.id, a.fullName]));
+  return topups.map((t) => ({
+    ...t,
+    decidedAt: t.status === TransactionStatus.PENDING ? null : t.updatedAt,
+    decidedBy: t.validatedBy ? (nameOf.get(t.validatedBy) ?? null) : null,
+  }));
+}
+
 async function pendingTopup(id: string) {
   const transaction = await db.topupTransaction.findUnique({
     where: { id },

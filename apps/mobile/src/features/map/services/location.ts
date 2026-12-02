@@ -38,17 +38,23 @@ export async function ensureLocationPermission(): Promise<boolean> {
   }
 }
 
-/** The device's current position, or null when permission is denied or no fix could be obtained. */
-export async function getCurrentCoords(): Promise<Coords | null> {
+/**
+ * The device's current position, or null when permission is denied or no fix could be obtained. `precise` asks for a
+ * GPS fix (to within a few metres) and never answers with an old one.
+ */
+export async function getCurrentCoords(options: { precise?: boolean } = {}): Promise<Coords | null> {
   if (!(await withTimeout(ensureLocationPermission(), POSITION_TIMEOUT_MS).catch(() => false))) return null;
   try {
     const position = await withTimeout(
-      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+      Location.getCurrentPositionAsync({
+        accuracy: options.precise ? Location.Accuracy.High : Location.Accuracy.Balanced,
+      }),
       POSITION_TIMEOUT_MS,
     );
     return { lat: position.coords.latitude, lng: position.coords.longitude };
   } catch (e) {
     logger.warn('Could not read the current position:', e);
+    if (options.precise) return null;
     try {
       const last = await withTimeout(Location.getLastKnownPositionAsync(), 2000);
       return last ? { lat: last.coords.latitude, lng: last.coords.longitude } : null;

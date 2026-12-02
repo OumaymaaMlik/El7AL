@@ -4,7 +4,7 @@ import { Eye, EyeOff } from 'lucide-react-native';
 import { useThemeStore } from '../store/useThemeStore';
 import { useTranslation } from '../store/useLanguageStore';
 import { useType } from '../theme/useType';
-import { controlHeight, hitTarget, inputReset, radius, space } from '../theme/tokens';
+import { controlHeight, hitTarget, inputReset, radius, space, MAX_FONT_SCALE } from '../theme/tokens';
 import { Txt } from './Txt';
 
 interface InputProps extends TextInputProps {
@@ -59,6 +59,7 @@ export function Input({
       >
         {icon && <View style={multiline && styles.iconTop}>{icon}</View>}
         <TextInput
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
           accessibilityLabel={label}
           style={[
             type.body,

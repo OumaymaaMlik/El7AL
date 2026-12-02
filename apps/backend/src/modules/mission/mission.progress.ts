@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { db } from '../../config/db.js';
-import { MissionStatus } from '@el7al/shared';
+import { ARRIVAL_RADIUS_METERS, MissionStatus } from '@el7al/shared';
 import { calculateDistanceKm, calculateEtaMinutes } from '../../utils/geo.js';
 import { ACTIVATION_FEE_TND, COMMISSION_FEE_TND, endOfBillingWeek } from '../../config/business.js';
 import { isBlocked } from '../wallet/wallet.standing.js';
@@ -109,7 +109,30 @@ export async function startRouteMission(missionId: string, providerUserId: strin
   return { success: true, status: 'EN_ROUTE', etaMinutes, distanceKm };
 }
 
-export async function arrivedAtMission(missionId: string, providerUserId: string) {
+export interface Position {
+  lat?: number;
+  lng?: number;
+}
+
+/**
+ * "I am here" is accepted only next to the client: the position the phone sends with it (or the last one it shared)
+ * must be within ARRIVAL_RADIUS_METERS of the address. Other callers are left to the checks of `advance`.
+ */
+async function requireNearClient(missionId: string, providerUserId: string, position: Position) {
+  const mission = await loadMission(missionId);
+  const waiting: string[] = [MissionStatus.ACCEPTED, MissionStatus.EN_ROUTE];
+  if (!mission?.provider || mission.provider.userId !== providerUserId || !waiting.includes(mission.status)) return;
+  const lat = position.lat ?? mission.provider.currentLat;
+  const lng = position.lng ?? mission.provider.currentLng;
+  if (lat == null || lng == null) throw new Error('Activez la localisation pour signaler votre arrivée.');
+  const meters = Math.round(calculateDistanceKm(lat, lng, mission.pickupLat, mission.pickupLng) * 1000);
+  if (meters <= ARRIVAL_RADIUS_METERS) return;
+  const away = meters >= 1000 ? `${(meters / 1000).toFixed(1).replace('.', ',')} km` : `${meters} m`;
+  throw new Error(`Vous êtes à ${away} du client. Approchez-vous à moins de ${ARRIVAL_RADIUS_METERS} m.`);
+}
+
+export async function arrivedAtMission(missionId: string, providerUserId: string, position: Position = {}) {
+  await requireNearClient(missionId, providerUserId, position);
   const { mission, changed } = await advance(
     missionId,
     providerUserId,

@@ -1,3 +1,4 @@
+import { MAX_FONT_SCALE } from '../theme/tokens';
 import { Text, TextProps } from 'react-native';
 import { useThemeStore } from '../store/useThemeStore';
 import { useType } from '../theme/useType';
@@ -19,5 +20,11 @@ export function Txt({ variant = 'body', color, style, ...rest }: TxtProps) {
   const type = useType();
   const colors = useThemeStore((state) => state.colors);
   const leading = useLeadingTextAlign();
-  return <Text {...rest} style={[type[variant], leading, { color: color ?? colors.text }, style]} />;
+  return (
+    <Text
+      maxFontSizeMultiplier={MAX_FONT_SCALE}
+      {...rest}
+      style={[type[variant], leading, { color: color ?? colors.text }, style]}
+    />
+  );
 }

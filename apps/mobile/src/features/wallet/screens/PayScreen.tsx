@@ -28,6 +28,14 @@ export function PayScreen() {
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/home'));
 
+  // The admin accepted the receipt while the artisan was waiting here: back to the home page, or, when part of the
+  // amount is still overdue, to the form for the rest.
+  useEffect(() => {
+    if (view !== 'status' || wallet.state !== 'approved') return;
+    if (wallet.blocked) setView('form');
+    else router.replace('/(tabs)/home');
+  }, [view, wallet.state, wallet.blocked, router]);
+
   if (view === null) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
 
   if (view === 'status') {

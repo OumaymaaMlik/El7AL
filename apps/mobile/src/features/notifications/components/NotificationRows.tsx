@@ -1,3 +1,4 @@
+import { MAX_FONT_SCALE } from '../../../shared/theme/tokens';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AlertTriangle, Bell, CheckCircle2, MessageSquare, XCircle, Zap } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
@@ -76,18 +77,30 @@ function ChatContent({
 
       <View style={styles.content}>
         <View style={styles.headerRow}>
-          <Text style={[styles.title, { color: palette.textTitle }]} numberOfLines={1}>
+          <Text
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+            style={[styles.title, { color: palette.textTitle }]}
+            numberOfLines={1}
+          >
             {item.senderName}
           </Text>
-          <Text style={[styles.time, { color: palette.textMuted }]}>{item.timestamp}</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.time, { color: palette.textMuted }]}>
+            {item.timestamp}
+          </Text>
         </View>
         <View style={styles.bodyRow}>
-          <Text style={[styles.message, { color: palette.textSub }]} numberOfLines={1}>
+          <Text
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+            style={[styles.message, { color: palette.textSub }]}
+            numberOfLines={1}
+          >
             {item.message}
           </Text>
           {item.unreadCount > 0 && (
             <View style={[styles.countPill, { backgroundColor: palette.greenBrand }]}>
-              <Text style={styles.countPillText}>{item.unreadCount > 99 ? '99+' : item.unreadCount}</Text>
+              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.countPillText}>
+                {item.unreadCount > 99 ? '99+' : item.unreadCount}
+              </Text>
             </View>
           )}
         </View>
@@ -132,13 +145,23 @@ function SystemContent({
       </View>
       <View style={styles.content}>
         <View style={styles.headerRow}>
-          <Text style={[styles.title, { color: palette.textTitle }]} numberOfLines={1}>
+          <Text
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+            style={[styles.title, { color: palette.textTitle }]}
+            numberOfLines={1}
+          >
             {item.title}
           </Text>
-          <Text style={[styles.time, { color: palette.textMuted }]}>{item.timestamp}</Text>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.time, { color: palette.textMuted }]}>
+            {item.timestamp}
+          </Text>
         </View>
         {Boolean(item.message) && (
-          <Text style={[styles.message, { color: palette.textSub }]} numberOfLines={1}>
+          <Text
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+            style={[styles.message, { color: palette.textSub }]}
+            numberOfLines={1}
+          >
             {item.message}
           </Text>
         )}

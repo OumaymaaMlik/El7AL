@@ -1,3 +1,4 @@
+import { getCurrentCoords } from '../../map/services/location';
 import { api } from '../../../services/http/client';
 import type { ActiveMission } from '../types';
 import {
@@ -61,8 +62,10 @@ export async function startRoute(missionId: string) {
   await api.post(`/missions/${missionId}/start-route`);
 }
 
+/** The server accepts the arrival only close to the client, so the current position goes with it. */
 export async function markArrived(missionId: string) {
-  await api.post(`/missions/${missionId}/arrived`);
+  const position = await getCurrentCoords({ precise: true });
+  await api.post(`/missions/${missionId}/arrived`, position ?? {});
 }
 
 export async function startWork(missionId: string) {

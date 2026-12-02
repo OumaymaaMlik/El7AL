@@ -102,7 +102,9 @@ export const ProviderTrackingPage: React.FC = () => {
     }
     try {
       setIsActionLoading(true);
-      await api.post(`/missions/${mission.id}/${endpoint}`, amount === undefined ? {} : { amount });
+      // The server accepts "arrived" only close to the client, so the current position goes with it.
+      const where = endpoint === 'arrived' ? await getPosition(10000, true) : null;
+      await api.post(`/missions/${mission.id}/${endpoint}`, amount === undefined ? (where ?? {}) : { amount });
       setAskAmount(false);
       await reload();
       if (endpoint === 'dual-confirm') {
