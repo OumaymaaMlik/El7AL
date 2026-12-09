@@ -1,5 +1,4 @@
 import { StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { Clock } from 'lucide-react-native';
 import { BrandMark } from '../../../shared/ui/BrandMark';
 import { Button } from '../../../shared/ui/Button';
@@ -8,21 +7,16 @@ import { useThemeStore } from '../../../shared/store/useThemeStore';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
 import { gutter } from '../../../shared/theme/tokens';
 import { useTopPad } from '../../../shared/theme/useTopPad';
-import { ROUTES } from '../../../navigation/routes';
 import { useAuthStore } from '../../auth';
 
 /** What a client sees while the client side of the app is not open yet: a short message and a way out. */
 export function ClientComingSoon() {
-  const router = useRouter();
   const colors = useThemeStore((s) => s.colors);
   const { t } = useTranslation();
   const topPad = useTopPad();
   const logout = useAuthStore((s) => s.logout);
 
-  const leave = async () => {
-    await logout();
-    router.replace(ROUTES.welcome);
-  };
+  const leave = () => logout();
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.hero, paddingTop: topPad + 16 }]}>

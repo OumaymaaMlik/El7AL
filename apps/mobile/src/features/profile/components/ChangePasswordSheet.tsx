@@ -1,4 +1,5 @@
-import { StyleSheet, View } from 'react-native';
+import { useRef } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
 import { ShieldCheck } from 'lucide-react-native';
 import { BottomSheet } from '../../../shared/ui/BottomSheet';
 import { Button } from '../../../shared/ui/Button';
@@ -7,58 +8,83 @@ import { PasswordStrengthMeter } from '../../../shared/ui/PasswordStrengthMeter'
 import { Txt } from '../../../shared/ui/Txt';
 import { space } from '../../../shared/theme/tokens';
 import { useThemeStore } from '../../../shared/store/useThemeStore';
+import { useTranslation } from '../../../shared/store/useLanguageStore';
+import { useChangePassword } from '../hooks/useChangePassword';
 import type { EditProfileForm } from '../hooks/useEditProfile';
 
 export function ChangePasswordSheet({ form }: { form: EditProfileForm }) {
   const colors = useThemeStore((state) => state.colors);
+  const { t } = useTranslation();
+  const close = () => form.setPasswordOpen(false);
+  const password = useChangePassword(close);
+  const next = useRef<TextInput>(null);
+  const confirm = useRef<TextInput>(null);
   const icon = <ShieldCheck size={18} color={colors.textMuted} />;
-  const mismatch = form.newPassword !== form.confirmPassword && form.confirmPassword.length > 0;
 
   return (
     <BottomSheet
       visible={form.passwordOpen}
-      onClose={() => form.setPasswordOpen(false)}
-      title="Changer le mot de passe"
+      onClose={() => {
+        password.reset();
+        close();
+      }}
+      title={t('changePasswordTitle')}
     >
       <View style={styles.form}>
         <Input
-          label="Ancien mot de passe"
+          label={t('oldPasswordLabel')}
           placeholder="••••••••"
-          value={form.oldPassword}
-          onChangeText={form.setOldPassword}
+          value={password.oldPassword}
+          onChangeText={password.setOldPassword}
           secureTextEntry
           icon={icon}
+          autoComplete="current-password"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => next.current?.focus()}
         />
         <Input
-          label="Nouveau mot de passe"
+          inputRef={next}
+          label={t('newPassword')}
           placeholder="••••••••"
-          value={form.newPassword}
-          onChangeText={form.setNewPassword}
+          value={password.newPassword}
+          onChangeText={password.setNewPassword}
           secureTextEntry
           icon={icon}
+          autoComplete="new-password"
+          hint={t('passwordHint')}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => confirm.current?.focus()}
         />
 
-        <PasswordStrengthMeter password={form.newPassword} />
+        <PasswordStrengthMeter password={password.newPassword} />
 
         <Input
-          label="Confirmer le nouveau mot de passe"
+          inputRef={confirm}
+          label={t('confirmNewPasswordLabel')}
           placeholder="••••••••"
-          value={form.confirmPassword}
-          onChangeText={form.setConfirmPassword}
+          value={password.confirmPassword}
+          onChangeText={password.setConfirmPassword}
           secureTextEntry
           icon={icon}
+          autoComplete="new-password"
+          error={password.mismatch ? t('passwordsDiffer') : undefined}
+          returnKeyType="done"
+          onSubmitEditing={() => void password.submit()}
         />
 
-        {mismatch && (
-          <Txt variant="small" color={colors.dangerText} style={{ marginTop: -8 }}>
-            Les mots de passe ne correspondent pas.
+        {Boolean(password.error) && (
+          <Txt variant="small" color={colors.dangerText} accessibilityRole="alert">
+            {password.error}
           </Txt>
         )}
 
         <Button
-          title="Valider le nouveau mot de passe"
-          onPress={form.confirmNewPassword}
-          disabled={!form.passwordValid}
+          title={t('changePasswordAction')}
+          onPress={() => void password.submit()}
+          loading={password.saving}
+          disabled={!password.ready}
         />
       </View>
     </BottomSheet>

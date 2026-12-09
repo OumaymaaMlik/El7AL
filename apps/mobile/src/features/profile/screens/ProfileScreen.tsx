@@ -57,7 +57,6 @@ export function ProfileScreen() {
     showLoading(t('loadingLoggingOut'), t('loadingSeeYou'));
     try {
       await logout();
-      router.replace(ROUTES.welcome);
     } finally {
       setTimeout(hideLoading, 400);
     }

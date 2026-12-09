@@ -42,6 +42,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        tabBarHideOnKeyboard: true,
         // Switching tab is a quick crossfade, as in the prototype (250 ms).
         animation: 'fade',
         transitionSpec: { animation: 'timing', config: { duration: 250 } },

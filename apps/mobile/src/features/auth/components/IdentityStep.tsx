@@ -1,4 +1,5 @@
-import { StyleSheet, View } from 'react-native';
+import { useRef } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
 import { Lock, Mail, MapPin, Phone, User } from 'lucide-react-native';
 import { Button } from '../../../shared/ui/Button';
 import { Input } from '../../../shared/ui/Input';
@@ -14,6 +15,14 @@ export function IdentityStep({ form }: { form: RegisterWizard }) {
   const colors = useThemeStore((state) => state.colors);
   const { t } = useTranslation();
   const { errors } = form;
+  const phone = useRef<TextInput>(null);
+  const email = useRef<TextInput>(null);
+  const password = useRef<TextInput>(null);
+  const next = (field: React.RefObject<TextInput | null>) => ({
+    returnKeyType: 'next' as const,
+    submitBehavior: 'submit' as const,
+    onSubmitEditing: () => field.current?.focus(),
+  });
 
   return (
     <>
@@ -27,10 +36,15 @@ export function IdentityStep({ form }: { form: RegisterWizard }) {
         }}
         error={errors.fullName}
         autoCapitalize="words"
+        autoComplete="name"
+        {...next(phone)}
         icon={<User size={18} color={colors.textMuted} />}
       />
 
       <Input
+        inputRef={phone}
+        {...next(email)}
+        autoComplete="tel"
         label={`${t('phone')} *`}
         placeholder="XX XXX XXX"
         keyboardType="phone-pad"
@@ -50,6 +64,10 @@ export function IdentityStep({ form }: { form: RegisterWizard }) {
       />
 
       <Input
+        inputRef={email}
+        {...next(password)}
+        autoComplete="email"
+        textContentType="emailAddress"
         label={`${t('email')} *`}
         placeholder="nom@exemple.tn"
         keyboardType="email-address"
@@ -65,6 +83,9 @@ export function IdentityStep({ form }: { form: RegisterWizard }) {
       />
 
       <Input
+        inputRef={password}
+        autoComplete="new-password"
+        textContentType="newPassword"
         label={t('password')}
         placeholder="••••••••"
         secureTextEntry

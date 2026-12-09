@@ -1,3 +1,5 @@
+import { useNotificationTaps } from '../src/features/notifications/hooks/useNotificationTaps';
+import { useSignedOutGuard } from '../src/navigation/useSignedOutGuard';
 import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
@@ -23,6 +25,8 @@ initMonitoring();
 
 const queryClient = new QueryClient();
 
+const WIDE_SCREEN = { width: '100%', maxWidth: 640, alignSelf: 'center' } as const;
+
 /** Screens that slide in over the previous one on the web. Welcome is the first screen and does not slide. */
 const SLIDING_ROUTES = new Set(['(auth)/login', '(auth)/register', '(auth)/forgot-password']);
 
@@ -42,6 +46,8 @@ function RootLayout() {
 
   // The phone's push address is saved on the account, so it can only be sent once someone is signed in.
   const signedIn = useAuthStore((state) => Boolean(state.token));
+  useSignedOutGuard();
+  useNotificationTaps(signedIn);
   useEffect(() => {
     if (signedIn) void registerForPushNotificationsAsync();
   }, [signedIn]);
@@ -70,7 +76,8 @@ function RootLayout() {
               headerShown: false,
               // Phones slide screens in from the right; the web does it in SlideScreen.
               animation: 'slide_from_right',
-              contentStyle: { backgroundColor: slidesOver ? 'transparent' : colors.background },
+              // On a tablet or an open foldable the pages stay a readable width, centred.
+              contentStyle: { backgroundColor: slidesOver ? 'transparent' : colors.background, ...WIDE_SCREEN },
               ...(slidesOver ? { presentation: 'transparentModal' as const } : null),
             };
           }}

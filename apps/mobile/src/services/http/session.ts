@@ -9,15 +9,19 @@ interface Tokens {
   refreshToken: string;
 }
 
-/** Trades the refresh token for a new pair, or null when the server no longer accepts it. */
+/**
+ * Trades the refresh token for a new pair, or null when the server no longer accepts it. Throws when the server could
+ * not be reached or failed: that says nothing about the session.
+ */
 export async function requestNewTokens(refreshToken: string): Promise<Tokens | null> {
   try {
     const res = await bare.post('/auth/refresh', { refreshToken });
     return res.data?.token && res.data?.refreshToken
       ? { token: res.data.token, refreshToken: res.data.refreshToken }
       : null;
-  } catch {
-    return null;
+  } catch (error) {
+    if (axios.isAxiosError(error) && [400, 401, 403].includes(error.response?.status ?? 0)) return null;
+    throw error;
   }
 }
 

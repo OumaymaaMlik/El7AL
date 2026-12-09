@@ -16,7 +16,7 @@ interface AddressMapSheetProps {
 export function AddressMapSheet({ visible, lat, lng, onClose, onSelect }: AddressMapSheetProps) {
   const { t } = useTranslation();
   return (
-    <BottomSheet visible={visible} onClose={onClose} title={t('placeExactPin')}>
+    <BottomSheet scrollable={false} visible={visible} onClose={onClose} title={t('placeExactPin')}>
       <View style={{ gap: space.md, paddingBottom: space.lg }}>
         <LeafletMap
           lat={lat}

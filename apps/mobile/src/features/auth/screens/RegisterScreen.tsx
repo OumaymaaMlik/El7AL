@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { Animated, NativeScrollEvent, NativeSyntheticEvent, View, StyleSheet, Pressable } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { useSystemBack } from '../../../navigation/useSystemBack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft, ArrowRight } from 'lucide-react-native';
 import { Button } from '../../../shared/ui/Button';
@@ -55,6 +56,7 @@ export function RegisterScreen() {
   const goBack = () => {
     if (!form.goBackStep()) form.exit();
   };
+  useSystemBack(form.goBackStep);
 
   const footer = (
     <View style={styles.footer}>
@@ -100,6 +102,8 @@ export function RegisterScreen() {
 
   return (
     <SlideScreen>
+      {/* Past the first step the iPhone swipe would drop the whole form. */}
+      <Stack.Screen options={{ gestureEnabled: !(isProvider && step > 1) }} />
       <AuthLayout
         overlayHeight={max}
         scrollRef={scroller}

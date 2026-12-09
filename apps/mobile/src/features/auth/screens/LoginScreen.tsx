@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { View, StyleSheet, Pressable, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowRight, Mail, Lock } from 'lucide-react-native';
 import { Button } from '../../../shared/ui/Button';
@@ -21,6 +21,7 @@ export function LoginScreen() {
   const colors = useThemeStore((state) => state.colors);
   const { t } = useTranslation();
   const form = useLogin();
+  const passwordRef = useRef<TextInput>(null);
   // A wrong password makes the door shiver.
   const [shiver, setShiver] = useState(0);
   const failed = form.errors.submit ?? form.errors.password;
@@ -42,9 +43,11 @@ export function LoginScreen() {
 
         <View style={styles.form}>
           <Input
-            label={t('identifierLabel')}
+            label={t('email')}
             placeholder="nom@exemple.tn"
             keyboardType="email-address"
+            textContentType="emailAddress"
+            autoComplete="email"
             autoCapitalize="none"
             autoCorrect={false}
             value={form.identifier}
@@ -55,12 +58,17 @@ export function LoginScreen() {
             error={form.errors.identifier}
             icon={<Mail size={18} color={colors.textMuted} />}
             returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => passwordRef.current?.focus()}
           />
 
           <Input
+            inputRef={passwordRef}
             label={t('password')}
             placeholder="••••••••"
             secureTextEntry
+            textContentType="password"
+            autoComplete="current-password"
             value={form.password}
             onChangeText={(text) => {
               form.setPassword(text);

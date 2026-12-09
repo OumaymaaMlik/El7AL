@@ -1,5 +1,7 @@
+import { useKeyboardVisible } from '../../../shared/ui/useKeyboardVisible';
+import { useSystemBack } from '../../../navigation/useSystemBack';
 import { useState } from 'react';
-import { Animated, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronLeft, Search } from 'lucide-react-native';
@@ -42,6 +44,13 @@ export function ChatScreen() {
 
   const bottomInset = Math.max(insets.bottom, 10);
   const selected = discussion.selected;
+  const typing = useKeyboardVisible();
+  // Back closes the open conversation before it leaves the tab.
+  useSystemBack(() => {
+    if (!selected) return false;
+    discussion.close();
+    return true;
+  });
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -80,10 +89,7 @@ export function ChatScreen() {
             { backgroundColor: colors.background, transform: [{ translateX: discussion.translateX }] },
           ]}
         >
-          <KeyboardAvoidingView
-            style={[styles.screen, { backgroundColor: colors.background }]}
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          >
+          <KeyboardAvoidingView style={[styles.screen, { backgroundColor: colors.background }]} behavior="padding">
             <View
               style={[
                 styles.chatHeader,
@@ -126,7 +132,8 @@ export function ChatScreen() {
               missionId={selected.id}
               partnerName={contactNameOf(selected, isProvider, t)}
               partnerAvatar={contactAvatarOf(selected, isProvider)}
-              bottomInset={tabBarHeight + bottomInset}
+              // The tab bar hides while typing, so its room is not kept.
+              bottomInset={typing ? 8 : tabBarHeight + bottomInset}
             />
           </KeyboardAvoidingView>
         </Animated.View>

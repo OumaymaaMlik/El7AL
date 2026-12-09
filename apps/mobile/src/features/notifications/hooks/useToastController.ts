@@ -15,17 +15,17 @@ const EXIT_DURATION = 200;
 function openToastTarget(toast: NotificationItem, router: ReturnType<typeof useRouter>) {
   const missionId = toast.metadata?.missionId;
   if (toast.type === 'CHAT') {
-    router.push(missionId ? { pathname: '/(tabs)/chat', params: { missionId } } : '/(tabs)/chat');
+    router.dismissTo(missionId ? { pathname: '/(tabs)/chat', params: { missionId } } : '/(tabs)/chat');
     return;
   }
   if (toast.type === 'COMPLETED' && toast.metadata?.reviewData) {
     useMissionStore.getState().setReviewData(toast.metadata.reviewData);
-    router.push('/(tabs)/home');
+    router.dismissTo('/(tabs)/home');
     return;
   }
   if (toast.metadata?.opensPayments) router.push('/pay');
-  else if (toast.type === 'OFFER') router.push('/(tabs)/home');
-  else if (toast.type === 'ACCEPT' || missionId) router.push('/(tabs)/tracking');
+  else if (toast.type === 'OFFER') router.dismissTo('/(tabs)/home');
+  else if (toast.type === 'ACCEPT' || missionId) router.dismissTo('/(tabs)/tracking');
 }
 
 /**

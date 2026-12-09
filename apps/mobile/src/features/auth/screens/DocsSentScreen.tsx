@@ -1,6 +1,6 @@
+import { useResetTo } from '../../../navigation/useResetTo';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { Txt } from '../../../shared/ui/Txt';
 import { useThemeStore } from '../../../shared/store/useThemeStore';
@@ -18,7 +18,7 @@ import { ROUTES } from '../../../navigation/routes';
 export function DocsSentScreen() {
   const colors = useThemeStore((s) => s.colors);
   const { t } = useTranslation();
-  const router = useRouter();
+  const resetTo = useResetTo();
   const topPad = useTopPad();
   const reduce = useReducedMotion();
   const float = useRef(new Animated.Value(0)).current;
@@ -101,7 +101,7 @@ export function DocsSentScreen() {
       <View style={styles.actions}>
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.replace(ROUTES.home)}
+          onPress={() => resetTo(ROUTES.home)}
           style={({ pressed }) => [
             styles.button,
             { backgroundColor: colors.live },

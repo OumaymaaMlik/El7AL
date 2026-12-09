@@ -1,5 +1,6 @@
+import { isEmail } from '../../../shared/utils/email';
 import { useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useResetTo } from '../../../navigation/useResetTo';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
 import { useLoadingStore } from '../../../shared/store/useLoadingStore';
 import { getApiErrorMessage } from '../../../shared/utils/apiError';
@@ -14,7 +15,7 @@ interface LoginErrors {
 }
 
 export function useLogin() {
-  const router = useRouter();
+  const resetTo = useResetTo();
   const { t } = useTranslation();
   const setSession = useAuthStore((state) => state.setSession);
   const showLoading = useLoadingStore((state) => state.showLoading);
@@ -30,8 +31,11 @@ export function useLogin() {
   };
 
   const submit = async () => {
+    if (loading) return;
     const next: LoginErrors = {};
-    if (!identifier.trim()) next.identifier = t('errIdentifierRequired');
+    const email = identifier.trim().toLowerCase();
+    if (!email) next.identifier = t('errEmailRequired');
+    else if (!isEmail(email)) next.identifier = t('errEmailInvalid');
     if (!password.trim()) next.password = t('errPasswordRequired');
     if (next.identifier || next.password) {
       setErrors(next);
@@ -42,9 +46,9 @@ export function useLogin() {
     setLoading(true);
     showLoading(t('loadingSigningIn'), t('loadingPreparing'));
     try {
-      const { token, refreshToken, user } = await login({ identifier: identifier.trim(), password });
+      const { token, refreshToken, user } = await login({ identifier: email, password });
       await setSession(token, user, refreshToken);
-      router.replace(homeRouteFor(user.role));
+      resetTo(homeRouteFor(user.role));
     } catch (err) {
       setErrors({ submit: getApiErrorMessage(err, t('errLoginFailed')) });
     } finally {

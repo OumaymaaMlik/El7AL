@@ -15,6 +15,8 @@ interface InputProps extends TextInputProps {
   hint?: string;
   icon?: React.ReactNode;
   containerStyle?: ViewStyle;
+  /** To move the cursor here from the field before (the keyboard's "Next"). */
+  inputRef?: React.Ref<TextInput>;
 }
 
 /**
@@ -32,6 +34,7 @@ export function Input({
   onBlur,
   secureTextEntry,
   multiline,
+  inputRef,
   ...props
 }: InputProps) {
   const [isFocused, setIsFocused] = useState(false);
@@ -59,6 +62,7 @@ export function Input({
       >
         {icon && <View style={multiline && styles.iconTop}>{icon}</View>}
         <TextInput
+          ref={inputRef}
           maxFontSizeMultiplier={MAX_FONT_SCALE}
           accessibilityLabel={label}
           style={[

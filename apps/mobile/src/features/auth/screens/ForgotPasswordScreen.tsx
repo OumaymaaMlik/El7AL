@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
+import { useSystemBack } from '../../../navigation/useSystemBack';
 import { Lock, Mail } from 'lucide-react-native';
 import { Button } from '../../../shared/ui/Button';
 import { Input } from '../../../shared/ui/Input';
@@ -28,6 +29,7 @@ export function ForgotPasswordScreen() {
   const { t } = useTranslation();
   const form = useForgotPassword();
   const { step } = form;
+  useSystemBack(form.backStep);
 
   const [confirm, setConfirm] = useState('');
   const [keyGoes, setKeyGoes] = useState(false);
@@ -70,6 +72,7 @@ export function ForgotPasswordScreen() {
 
   return (
     <SlideScreen>
+      <Stack.Screen options={{ gestureEnabled: step === 1 }} />
       <AuthLayout header={<AuthHeader onBack={() => (form.backStep() ? undefined : router.back())} art={art} />}>
         <View style={styles.steps} accessibilityLabel={`${step} / 3`}>
           {[1, 2, 3].map((n) => (
@@ -88,8 +91,13 @@ export function ForgotPasswordScreen() {
           {step === 1 && (
             <>
               <Input
-                label={t('forgotIdentifierLabel')}
-                placeholder="22 123 456 / nom@exemple.tn"
+                label={t('email')}
+                placeholder="nom@exemple.tn"
+                keyboardType="email-address"
+                textContentType="emailAddress"
+                autoComplete="email"
+                returnKeyType="send"
+                onSubmitEditing={() => void form.sendCode()}
                 value={form.identifier}
                 onChangeText={form.setIdentifier}
                 autoCapitalize="none"

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 import { useThemeStore } from '../store/useThemeStore';
@@ -15,6 +15,8 @@ interface BottomSheetProps {
   subtitle?: string;
   /** Optional control shown next to the close button (for example a back or clear button). */
   headerAction?: React.ReactNode;
+  /** Off for a sheet that scrolls by itself or holds a map. */
+  scrollable?: boolean;
   children: React.ReactNode;
 }
 
@@ -23,7 +25,15 @@ interface BottomSheetProps {
  * page, with a title, a close button and room for the device's bottom inset.
  * Tapping the dimmed area or the hardware back button closes it.
  */
-export function BottomSheet({ visible, onClose, title, subtitle, headerAction, children }: BottomSheetProps) {
+export function BottomSheet({
+  visible,
+  onClose,
+  title,
+  subtitle,
+  headerAction,
+  scrollable = true,
+  children,
+}: BottomSheetProps) {
   const colors = useThemeStore((state) => state.colors);
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -44,8 +54,8 @@ export function BottomSheet({ visible, onClose, title, subtitle, headerAction, c
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={[styles.overlay, { backgroundColor: colors.overlay }]}
+        behavior="padding"
+        style={[styles.overlay, { backgroundColor: colors.overlay, paddingTop: insets.top + space.sm }]}
       >
         <Pressable
           accessibilityRole="button"
@@ -53,7 +63,7 @@ export function BottomSheet({ visible, onClose, title, subtitle, headerAction, c
           style={StyleSheet.absoluteFill}
           onPress={onClose}
         />
-        <Animated.View style={{ transform: [{ translateY: slide }] }}>
+        <Animated.View style={[styles.fit, { transform: [{ translateY: slide }] }]}>
           <View
             accessibilityViewIsModal
             style={[
@@ -83,7 +93,18 @@ export function BottomSheet({ visible, onClose, title, subtitle, headerAction, c
               </IconButton>
             </View>
 
-            {children}
+            {scrollable ? (
+              <ScrollView
+                style={styles.scroll}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                bounces={false}
+              >
+                {children}
+              </ScrollView>
+            ) : (
+              children
+            )}
           </View>
         </Animated.View>
       </KeyboardAvoidingView>
@@ -96,7 +117,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
   },
+  fit: { flexShrink: 1 },
+  scroll: { flexGrow: 0, flexShrink: 1 },
   sheet: {
+    flexShrink: 1,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     paddingHorizontal: space.xl,

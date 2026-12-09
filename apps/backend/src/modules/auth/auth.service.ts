@@ -97,7 +97,8 @@ export async function registerProvider(input: RegisterProviderInput) {
 export async function loginUser(input: LoginInput) {
   const user = await db.user.findFirst({
     where: {
-      OR: [{ phoneNumber: input.identifier }, { email: input.identifier }],
+      // Phones add capitals and spaces of their own: the address is matched without them.
+      OR: [{ phoneNumber: input.identifier }, { email: { equals: input.identifier.trim(), mode: 'insensitive' } }],
     },
     include: {
       clientProfile: true,

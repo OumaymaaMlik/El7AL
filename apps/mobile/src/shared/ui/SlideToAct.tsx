@@ -99,6 +99,7 @@ export function SlideToAct({ label, onComplete, loading = false, disabled = fals
             nudge();
           } else reset();
         },
+        onPanResponderTerminationRequest: () => false,
         onPanResponderTerminate: () => reset(),
       }),
     [complete, dir, nudge, reset, x],

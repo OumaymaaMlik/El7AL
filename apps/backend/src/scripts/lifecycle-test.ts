@@ -978,6 +978,11 @@ async function main() {
     check('a code works once', replay.status === 400, String(replay.status));
     const loginNew = await call('POST', '/auth/login', undefined, { identifier: newEmail, password: 'Lifecycle#1' });
     check('the new address can sign in', loginNew.status === 200, String(loginNew.status));
+    const capitals = await call('POST', '/auth/login', undefined, {
+      identifier: ` ${newEmail.toUpperCase()} `,
+      password: 'Lifecycle#1',
+    });
+    check('an address typed with capitals and spaces signs in', capitals.status === 200, String(capitals.status));
 
     // ---- Sessions: short access token, one-use refresh token, blocked accounts cut off
     const signIn = await call('POST', '/auth/login', undefined, {

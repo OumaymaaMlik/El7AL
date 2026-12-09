@@ -1,3 +1,4 @@
+import { isEmail } from '../../../shared/utils/email';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
@@ -49,12 +50,16 @@ export function useForgotPassword() {
   };
 
   const sendCode = () => {
-    if (!identifier.trim()) return;
+    if (loading) return;
+    if (!isEmail(identifier)) {
+      setError(t(identifier.trim() ? 'errEmailInvalid' : 'errEmailRequired'));
+      return;
+    }
     return run(
       t('loadingSendingCode'),
       t('loadingCheckInbox'),
       async () => {
-        await requestPasswordReset(identifier.trim());
+        await requestPasswordReset(identifier.trim().toLowerCase());
         setStep(2);
       },
       t('errSendCode'),
@@ -84,9 +89,10 @@ export function useForgotPassword() {
       t('loadingResetting'),
       t('loadingSecuring'),
       async () => {
-        await resetPassword({ identifier: identifier.trim(), code: code.trim(), newPassword });
+        await resetPassword({ identifier: identifier.trim().toLowerCase(), code: code.trim(), newPassword });
         flashToast({ title: t('successTitle'), message: t('passwordResetDone'), tone: 'success' });
-        router.replace(ROUTES.login);
+        // Back to the Login page already underneath, not a second one on top of it.
+        router.dismissTo(ROUTES.login);
       },
       t('errCodeInvalid'),
       // A wrong or expired code sends the person back to retype it.

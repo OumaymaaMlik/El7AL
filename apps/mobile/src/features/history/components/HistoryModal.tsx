@@ -157,6 +157,7 @@ export function HistoryModal({ visible, onClose, userRole }: HistoryModalProps) 
 
   return (
     <BottomSheet
+      scrollable={false}
       visible={visible}
       onClose={onClose}
       title={selectedMission ? t('interventionDetails') : t('historyTitle')}

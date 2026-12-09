@@ -29,7 +29,8 @@ export async function pickImageFromDevice(): Promise<string | null> {
       mediaTypes: ['images'],
       allowsEditing: true,
       aspect: [1, 1],
-      quality: 0.8,
+      // Light enough to send on a weak connection, still easy to read.
+      quality: 0.5,
     });
     if (!result.canceled && result.assets?.[0]?.uri) {
       return result.assets[0].uri;

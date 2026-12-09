@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Category } from '../../categories';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AlertTriangle, ArrowRight, ChevronLeft, Clock, MapPin } from 'lucide-react-native';
 import { Mirrored } from '../../../shared/ui/Mirrored';
@@ -70,7 +70,7 @@ export function RequestSheet({
   return (
     <SlideInPage visible={visible} onClose={onClose}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
         style={[styles.screen, { backgroundColor: colors.background, paddingTop: topPad }]}
       >
         <View style={styles.nav}>

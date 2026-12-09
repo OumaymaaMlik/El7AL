@@ -13,7 +13,7 @@ export function PrivacyPolicySheet({ visible, onClose }: { visible: boolean; onC
   const policy = PRIVACY_POLICY[language];
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} title={policy.title} subtitle={policy.updated}>
+    <BottomSheet scrollable={false} visible={visible} onClose={onClose} title={policy.title} subtitle={policy.updated}>
       <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
         <Txt variant="body" color={colors.textSecondary} style={styles.block}>
           {policy.intro}

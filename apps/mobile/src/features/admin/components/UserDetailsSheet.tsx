@@ -42,6 +42,7 @@ export function UserDetailsSheet({ user, onClose }: { user: AdminUser | null; on
 
   return (
     <BottomSheet
+      scrollable={false}
       visible={Boolean(user)}
       onClose={onClose}
       title={user?.fullName || t('userDetails')}

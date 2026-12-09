@@ -51,7 +51,13 @@ export function LiveGpsNavigationModal({
   };
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} title={t('gpsLive')} subtitle={t('optimalRoute')}>
+    <BottomSheet
+      scrollable={false}
+      visible={visible}
+      onClose={onClose}
+      title={t('gpsLive')}
+      subtitle={t('optimalRoute')}
+    >
       <View style={styles.body}>
         <Surface style={styles.metrics}>
           <Metric label={t('arrivalShort')} value={etaMinutes} unit={t('minutesShort')} />

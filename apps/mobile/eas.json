@@ -32,6 +32,22 @@
       "ios": {
         "credentialsSource": "local"
       }
+    },
+    "client-test": {
+      "extends": "production",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://api.el7al.tn/api/v1",
+        "EXPO_PUBLIC_CLIENT_ENABLED": "true",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      }
+    },
+    "ios-client-test": {
+      "extends": "ios-local",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://api.el7al.tn/api/v1",
+        "EXPO_PUBLIC_CLIENT_ENABLED": "true",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      }
     }
   },
   "submit": {

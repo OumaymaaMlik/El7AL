@@ -1,3 +1,4 @@
+import { useResetTo } from '../../../navigation/useResetTo';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
@@ -20,6 +21,7 @@ export const REGISTER_STEP_COUNT = 3;
 
 export function useRegisterWizard(initialRole: RegisterRole) {
   const router = useRouter();
+  const resetTo = useResetTo();
   const { t } = useTranslation();
   const setSession = useAuthStore((state) => state.setSession);
   const flashToast = useNotificationStore((state) => state.flashToast);
@@ -158,7 +160,7 @@ export function useRegisterWizard(initialRole: RegisterRole) {
         });
         await setSession(token, user, refreshToken);
         flashToast({ title: t('accountCreatedTitle'), message: t('accountCreatedClient'), tone: 'success' });
-        router.replace(homeRouteFor(user.role));
+        resetTo(homeRouteFor(user.role));
       } else {
         const cinFrontUrl = await uploadPhoto(cinFrontUri, 'cin_front.jpg');
         const cinBackUrl = await uploadPhoto(cinBackUri, 'cin_back.jpg');
@@ -177,7 +179,7 @@ export function useRegisterWizard(initialRole: RegisterRole) {
           licenseNumber: licenseNumber.trim() || undefined,
         });
         await setSession(token, user, refreshToken);
-        router.replace(ROUTES.docsSent);
+        resetTo(ROUTES.docsSent);
       }
     } catch (err) {
       const own = err instanceof Error && err.message === t('errUploadPhoto') ? err.message : null;

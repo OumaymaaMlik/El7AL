@@ -1,5 +1,5 @@
 import React from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 import { useThemeStore } from '../store/useThemeStore';
@@ -32,10 +32,7 @@ export function Dialog({ visible, onClose, title, subtitle, icon, tone = 'defaul
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={[styles.overlay, { backgroundColor: colors.overlay }]}
-      >
+      <KeyboardAvoidingView behavior="padding" style={[styles.overlay, { backgroundColor: colors.overlay }]}>
         {onClose && (
           <Pressable
             accessibilityRole="button"

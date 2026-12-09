@@ -100,15 +100,13 @@ export function AdminDashboardScreen() {
 
   // Guard: only an authenticated ADMIN can see this screen.
   useEffect(() => {
-    if (!user) router.replace(ROUTES.login);
-    else if (user.role !== 'ADMIN') router.replace(ROUTES.home);
+    if (user && user.role !== 'ADMIN') router.replace(ROUTES.home);
   }, [user, router]);
 
   const handleLogout = async () => {
     showLoading(t('loadingLoggingOut'), t('loadingSeeYou'));
     try {
       await logout();
-      router.replace(ROUTES.login);
     } finally {
       setTimeout(hideLoading, 400);
     }

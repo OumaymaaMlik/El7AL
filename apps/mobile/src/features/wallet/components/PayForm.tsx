@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AlertCircle, Camera, ChevronLeft, Lock } from 'lucide-react-native';
 import { Mirrored } from '../../../shared/ui/Mirrored';
@@ -45,7 +45,7 @@ export function PayForm({ due, rib, paused, sending, onBack, onSend, history }: 
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
       style={[styles.screen, { backgroundColor: colors.background, paddingTop: topPad }]}
     >
       <View style={styles.nav}>

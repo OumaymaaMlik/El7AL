@@ -1,3 +1,4 @@
+import { UPLOAD_OPTIONS } from '../../../services/http/upload';
 import { Platform } from 'react-native';
 import { z } from 'zod';
 import { api } from '../../../services/http/client';
@@ -45,7 +46,7 @@ export async function uploadDocument(uri: string, name: string): Promise<string 
   } else {
     formData.append('file', { uri, name, type: 'image/jpeg' } as unknown as Blob);
   }
-  const res = await api.post('/uploads/document', formData, { headers: { 'Content-Type': undefined } });
+  const res = await api.post('/uploads/document', formData, UPLOAD_OPTIONS);
   return uploadResponseSchema.parse(res.data).url ?? null;
 }
 

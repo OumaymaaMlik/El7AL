@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ACTIVATION_FEE_TND, COMMISSION_FEE_TND } from '@el7al/shared';
 import { Banknote, CreditCard, Lock } from 'lucide-react-native';
@@ -83,6 +83,7 @@ export function ProviderTermsGate() {
   const insets = useSafeAreaInsets();
   const userId = useAuthStore((s) => (s.user?.role === 'PROVIDER' ? s.user.id : null));
   const { open, accept, saving, failed } = useTermsGate(userId);
+  const logout = useAuthStore((s) => s.logout);
   const rows = useTermsRows();
 
   return (
@@ -118,6 +119,11 @@ export function ProviderTermsGate() {
             </Txt>
           )}
           <Button title={t('termsAccept')} variant="accent" onPress={() => void accept()} loading={saving} />
+          <Pressable accessibilityRole="button" onPress={() => void logout()} style={styles.leave}>
+            <Txt variant="smallStrong" color={colors.onBrandMuted}>
+              {t('logout')}
+            </Txt>
+          </Pressable>
         </View>
       </View>
     </Modal>
@@ -137,5 +143,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.1)',
   },
+  leave: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   footer: { paddingHorizontal: gutter, paddingTop: 10 },
 });

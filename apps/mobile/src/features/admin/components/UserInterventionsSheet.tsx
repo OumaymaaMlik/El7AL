@@ -18,6 +18,7 @@ export function UserInterventionsSheet({ state }: { state: UserInterventions }) 
 
   return (
     <BottomSheet
+      scrollable={false}
       visible={state.visible}
       onClose={state.close}
       title={state.showingDetail ? t('interventionDetails') : state.user?.fullName || t('interventions')}

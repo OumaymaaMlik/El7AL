@@ -6,7 +6,7 @@ import { useNotificationStore } from '../../notifications/store/useNotificationS
 import { DEFAULT_MAP_CENTER } from '../../../config/constants';
 import { pickImageFromDevice } from '../../../shared/utils/imagePicker';
 import { getApiErrorMessage } from '../../../shared/utils/apiError';
-import { calculatePasswordStrength } from '../../../shared/utils/password';
+import { isEmail } from '../../../shared/utils/email';
 import { logger } from '../../../shared/utils/logger';
 import { reverseGeocode } from '../../map/services/geocoding';
 import { requestEmailChange, updateProfile, updateProviderSettings, uploadAvatar } from '../api/profile.api';
@@ -19,7 +19,7 @@ interface Options {
   onSaved: (updated: Profile) => void;
 }
 
-/** State and actions for the edit-profile and change-password sheets. */
+/** State and actions for the edit-profile sheet. */
 export function useEditProfile({ profile, loadedVersion, onSaved }: Options) {
   const { t } = useTranslation();
   const flashToast = useNotificationStore((state) => state.flashToast);
@@ -46,12 +46,7 @@ export function useEditProfile({ profile, loadedVersion, onSaved }: Options) {
   const [avatarUrl, setAvatarUrl] = useState('');
   const [avatarFailed, setAvatarFailed] = useState(false);
 
-  const [oldPassword, setOldPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const isProvider = Boolean(profile?.providerProfile);
-  const passwordScore = calculatePasswordStrength(newPassword);
-  const passwordValid = newPassword.length >= 8 && newPassword === confirmPassword && passwordScore >= 2;
 
   useEffect(() => {
     if (!profile) return;
@@ -72,19 +67,21 @@ export function useEditProfile({ profile, loadedVersion, onSaved }: Options) {
   }, [loadedVersion]);
 
   const pickAvatar = async () => {
+    const uri = await pickImageFromDevice();
+    if (!uri) return;
+    const previous = avatarUrl;
+    setAvatarUrl(uri);
+    setAvatarFailed(false);
+    setError(undefined);
     try {
-      const uri = await pickImageFromDevice();
-      if (!uri) return;
-      setAvatarUrl(uri);
-      setAvatarFailed(false);
-      try {
-        const hosted = await uploadAvatar(uri);
-        if (hosted) setAvatarUrl(hosted);
-      } catch (e) {
-        logger.warn('Backend upload fallback to local URI:', e);
-      }
+      const hosted = await uploadAvatar(uri);
+      if (!hosted) throw new Error('The server returned no address for the photo');
+      setAvatarUrl(hosted);
     } catch (e) {
-      logger.warn('Failed image picker:', e);
+      // The phone's own file path means nothing to others: the old photo stays.
+      logger.warn('Avatar upload failed:', e);
+      setAvatarUrl(previous);
+      setError(t('errUploadPhoto'));
     }
   };
 
@@ -110,7 +107,6 @@ export function useEditProfile({ profile, loadedVersion, onSaved }: Options) {
         ...(isProvider && !locationChosen ? {} : { defaultLat: lat, defaultLng: lng }),
         bio,
         avatarUrl,
-        ...(newPassword && oldPassword ? { oldPassword, password: newPassword } : {}),
       };
       const updated = await updateProfile(input);
       if (isProvider) await updateProviderSettings({ radiusKm, bio });
@@ -129,25 +125,36 @@ export function useEditProfile({ profile, loadedVersion, onSaved }: Options) {
     }
   };
 
-  /** A new e-mail address is proven first: a code is sent to it, and the sheet asks for the code. */
-  const save = async () => {
-    if (email.trim().toLowerCase() !== originalEmail.toLowerCase()) {
-      setError(undefined);
-      try {
-        const sent = await requestEmailChange(email.trim());
-        if (!sent.success) throw new Error(sent.message);
-        setOtpVisible(true);
-      } catch (err) {
-        setError(getApiErrorMessage(err, t('errProfileUpdate')));
-      }
-      return;
-    }
-    await performSave();
+  /** What is wrong with the fields, if anything. */
+  const problem = () => {
+    if (fullName.trim().length < 2) return t('errNameRequired');
+    if (!isEmail(email)) return t(email.trim() ? 'errEmailInvalid' : 'errEmailRequired');
+    return undefined;
   };
 
-  const confirmNewPassword = () => {
-    if (passwordValid) setPasswordOpen(false);
-    else setError('Veuillez entrer un mot de passe valide.');
+  /** A new e-mail address is proven first: a code is sent to it, and the sheet asks for the code. */
+  const save = async () => {
+    if (saving) return;
+    const wrong = problem();
+    if (wrong) {
+      setError(wrong);
+      return;
+    }
+    if (email.trim().toLowerCase() === originalEmail.toLowerCase()) {
+      await performSave();
+      return;
+    }
+    setError(undefined);
+    setSaving(true);
+    try {
+      const sent = await requestEmailChange(email.trim());
+      if (!sent.success) throw new Error(sent.message);
+      setOtpVisible(true);
+    } catch (err) {
+      setError(getApiErrorMessage(err, t('errProfileUpdate')));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return {
@@ -179,19 +186,10 @@ export function useEditProfile({ profile, loadedVersion, onSaved }: Options) {
     avatarFailed,
     setAvatarFailed,
     otpIdentifier: email.trim(),
-    oldPassword,
-    setOldPassword,
-    newPassword,
-    setNewPassword,
-    confirmPassword,
-    setConfirmPassword,
-    passwordScore,
-    passwordValid,
     pickAvatar,
     selectMapLocation,
     save,
     performSave,
-    confirmNewPassword,
   };
 }
 

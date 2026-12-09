@@ -21,7 +21,7 @@ export function useRelaunch() {
       await relaunchMission(missionId);
       joinMissionRoom(missionId);
       startSearching(missionId);
-      router.push('/(tabs)/home');
+      router.dismissTo('/(tabs)/home');
     } catch (e) {
       flashToast({ title: t('errorTitle'), message: getApiErrorMessage(e, t('relaunchFailed')), tone: 'error' });
     } finally {

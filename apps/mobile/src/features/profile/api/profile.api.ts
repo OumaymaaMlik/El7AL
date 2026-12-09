@@ -1,3 +1,4 @@
+import { UPLOAD_OPTIONS } from '../../../services/http/upload';
 import { Platform } from 'react-native';
 import { api } from '../../../services/http/client';
 import type { Coords } from '../../map/services/location';
@@ -14,6 +15,10 @@ export async function updateProfile(input: UpdateProfileInput) {
   const res = await api.put('/users/profile', input);
   const parsed = profileResponseSchema.parse(res.data);
   return parsed.success ? parsed.data : null;
+}
+
+export async function changePassword(oldPassword: string, password: string) {
+  await api.put('/users/profile', { oldPassword, password });
 }
 
 /** An artisan's service radius (km) and presentation text. The trade is chosen at sign-up and cannot be changed. */
@@ -55,6 +60,6 @@ export async function uploadAvatar(uri: string): Promise<string | null> {
   } else {
     formData.append('file', { uri, name: 'avatar.jpg', type: 'image/jpeg' } as unknown as Blob);
   }
-  const res = await api.post('/uploads/avatar', formData, { headers: { 'Content-Type': undefined } });
+  const res = await api.post('/uploads/avatar', formData, UPLOAD_OPTIONS);
   return avatarUploadResponseSchema.parse(res.data).url ?? null;
 }

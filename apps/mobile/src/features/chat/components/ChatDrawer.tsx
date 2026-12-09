@@ -1,4 +1,4 @@
-import { KeyboardAvoidingView, Modal, Platform, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 import { ChatThread } from './ChatThread';
@@ -21,10 +21,7 @@ export function ChatDrawer({ visible, onClose, missionId }: ChatDrawerProps) {
 
   return (
     <Modal visible={visible} animationType="slide" transparent={false} onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        style={[styles.screen, { backgroundColor: colors.background }]}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardAvoidingView style={[styles.screen, { backgroundColor: colors.background }]} behavior="padding">
         <ScreenHeader
           title={t('directDiscussion')}
           trailing={

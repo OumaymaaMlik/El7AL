@@ -18,14 +18,14 @@ export function useNotificationNavigation(onNavigate: () => void) {
       : item.metadata?.missionId;
 
     if (item.type === 'CHAT') {
-      router.push({ pathname: '/(tabs)/chat', params: missionId ? { missionId } : undefined });
+      router.dismissTo({ pathname: '/(tabs)/chat', params: missionId ? { missionId } : undefined });
     } else if (item.type === 'ACCEPT' || item.type === 'OFFER') {
-      router.push({ pathname: '/(tabs)/tracking', params: missionId ? { id: missionId } : undefined });
+      router.dismissTo({ pathname: '/(tabs)/tracking', params: missionId ? { id: missionId } : undefined });
     } else if (item.type === 'COMPLETED' && item.metadata?.reviewData) {
       useMissionStore.getState().setReviewData(item.metadata.reviewData);
-      router.push(ROUTES.home);
+      router.dismissTo(ROUTES.home);
     } else {
-      router.push(ROUTES.home);
+      router.dismissTo(ROUTES.home);
     }
   };
 }
