@@ -17,5 +17,22 @@ export function initMonitoring(): void {
   });
 }
 
+let lastWarned = 0;
+
+/**
+ * An error thrown outside the drawing of a screen (a timer, a server message, a tap) closes a store build. It is
+ * reported as an ordinary error instead, the person is told, and the app keeps running.
+ */
+export function installErrorGuard(onError: () => void): void {
+  const previous = ErrorUtils.getGlobalHandler();
+  ErrorUtils.setGlobalHandler((error, isFatal) => {
+    // The reporting tool still sees it, but as an error the app survives.
+    previous?.(error, false);
+    if (!isFatal || Date.now() - lastWarned < 5000) return;
+    lastWarned = Date.now();
+    onError();
+  });
+}
+
 /** Wraps the root component so errors thrown while drawing a screen are reported. */
 export const withMonitoring = Sentry.wrap;

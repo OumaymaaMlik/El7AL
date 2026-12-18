@@ -36,7 +36,23 @@ export function LoginScreen() {
 
   return (
     <SlideScreen>
-      <AuthLayout header={<AuthHeader onBack={goBack} art={{ kind: 'door', mode: 'loop', shake: shiver }} />}>
+      <AuthLayout
+        header={<AuthHeader onBack={goBack} art={{ kind: 'door', mode: 'loop', shake: shiver }} />}
+        // The button stays above the keyboard.
+        footer={
+          <Button
+            variant="primary"
+            title={t('login')}
+            onPress={form.submit}
+            loading={form.loading}
+            icon={
+              <Mirrored>
+                <ArrowRight size={18} color={colors.onBrand} />
+              </Mirrored>
+            }
+          />
+        }
+      >
         <Txt variant="title" accessibilityRole="header">
           {t('loginTitle')}
         </Txt>
@@ -65,8 +81,8 @@ export function LoginScreen() {
           <Input
             inputRef={passwordRef}
             label={t('password')}
-            placeholder="••••••••"
             secureTextEntry
+            placeholder="••••••••"
             textContentType="password"
             autoComplete="current-password"
             value={form.password}
@@ -91,23 +107,11 @@ export function LoginScreen() {
           </Pressable>
 
           <AuthErrorBanner message={form.errors.submit} />
-
-          <Button
-            variant="primary"
-            title={t('login')}
-            onPress={form.submit}
-            loading={form.loading}
-            icon={
-              <Mirrored>
-                <ArrowRight size={18} color={colors.onBrand} />
-              </Mirrored>
-            }
-          />
         </View>
 
         <Pressable
           accessibilityRole="link"
-          onPress={() => router.push(ROUTES.register)}
+          onPress={() => router.replace(ROUTES.register)}
           style={({ pressed }) => [styles.footer, pressed && { opacity: 0.7 }]}
         >
           <Txt variant="small" color={colors.textMuted} style={styles.centered}>

@@ -59,7 +59,7 @@ export function AuthHeader({ onBack, art, scrollY }: AuthHeaderProps) {
         </Mirrored>
       </Pressable>
       <BrandMark onDark />
-      <View style={styles.back} />
+      <View style={styles.spacer} />
     </View>
   );
 
@@ -111,6 +111,7 @@ export function AuthHeader({ onBack, art, scrollY }: AuthHeaderProps) {
 }
 
 const styles = StyleSheet.create({
+  spacer: { width: 44 },
   header: { borderBottomLeftRadius: 32, borderBottomRightRadius: 32, overflow: 'hidden', zIndex: 3 },
   collapsing: { position: 'absolute', left: 0, right: 0, top: 0 },
   row: {

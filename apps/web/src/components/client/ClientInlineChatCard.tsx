@@ -16,10 +16,12 @@ export const ClientInlineChatCard: React.FC<ClientInlineChatCardProps> = ({
 }) => {
   const { messages, send, userId } = useMissionChat(missionId, initialMessages);
   const [inputText, setInputText] = useState('');
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Scrolls the chat box itself: scrollIntoView would also move the whole page.
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
   }, [messages]);
 
   const handleSendMessage = (textToSend?: string) => {
@@ -32,7 +34,7 @@ export const ClientInlineChatCard: React.FC<ClientInlineChatCardProps> = ({
   const quickReplies = ['Où êtes-vous exactement ?', "J'attends devant la porte", 'Merci !'];
 
   return (
-    <div className="w-full bg-white dark:bg-slate-900 rounded-tile border border-slate-200/80 dark:border-slate-800 p-5 space-y-4 flex flex-col justify-between min-h-[320px]">
+    <div className="w-full bg-white dark:bg-dark-card rounded-tile border border-slate-200/80 dark:border-slate-800 p-5 space-y-4 flex flex-col justify-between min-h-[320px]">
       {/* Header Title with Green Status Indicator */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
         <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
@@ -42,7 +44,7 @@ export const ClientInlineChatCard: React.FC<ClientInlineChatCardProps> = ({
       </div>
 
       {/* Messages Bubbles Area */}
-      <div className="flex-1 max-h-[170px] overflow-y-auto space-y-2.5 px-1 scrollbar-thin">
+      <div ref={listRef} className="flex-1 max-h-[170px] overflow-y-auto space-y-2.5 px-1 scrollbar-thin">
         {messages.length === 0 ? (
           <div className="text-center py-6 text-xs text-slate-500 dark:text-slate-400">
             Messagerie en direct. Vous recevrez les notifications d'arrivée du technicien ici.
@@ -54,19 +56,23 @@ export const ClientInlineChatCard: React.FC<ClientInlineChatCardProps> = ({
             return (
               <div key={msg.id || index} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
                 <div
-                  className={`max-w-[85%] px-4 py-2.5 rounded-2xl text-xs leading-relaxed ${
+                  className={`max-w-[85%] break-words px-4 py-2.5 rounded-2xl text-xs leading-relaxed ${
                     isMe
-                      ? 'bg-brand-500 text-white rounded-br-none '
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-bl-none border border-slate-200/80 dark:border-slate-700/80'
+                      ? 'bg-brand-500 text-white rounded-ee-none '
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-es-none border border-slate-200/80 dark:border-slate-700/80'
                   }`}
                 >
                   {msg.content}
                 </div>
+                {msg.createdAt && (
+                  <span className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    {new Date(msg.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                )}
               </div>
             );
           })
         )}
-        <div ref={messagesEndRef} />
       </div>
 
       {/* Quick Reply Chips Matching Mockup */}
@@ -92,6 +98,7 @@ export const ClientInlineChatCard: React.FC<ClientInlineChatCardProps> = ({
         className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800"
       >
         <input
+          id="client-chat-input"
           type="text"
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
@@ -101,6 +108,7 @@ export const ClientInlineChatCard: React.FC<ClientInlineChatCardProps> = ({
         />
         <button
           type="submit"
+          aria-label="Envoyer"
           className="w-10 h-10 rounded-full bg-brand-500 hover:bg-brand-600 text-white flex items-center justify-center active:scale-95 transition-all flex-shrink-0 cursor-pointer"
         >
           <ArrowRight className="rtl:-scale-x-100 w-4 h-4 stroke-[2.5]" />

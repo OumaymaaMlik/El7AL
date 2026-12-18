@@ -75,6 +75,9 @@ export function Input({
           ]}
           placeholderTextColor={colors.textMuted}
           secureTextEntry={secureTextEntry && !revealed}
+          {...(secureTextEntry
+            ? { autoCapitalize: 'none' as const, autoCorrect: false, textContentType: 'password' as const }
+            : null)}
           multiline={multiline}
           onFocus={(e) => {
             setIsFocused(true);

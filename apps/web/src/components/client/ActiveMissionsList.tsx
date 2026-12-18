@@ -8,9 +8,10 @@ import { STAGE_ORDER, stageIndex, useMissionCopy } from '../../lib/missionCopy';
 import { LiveDot } from '../ui/LiveDot';
 import { RadarArt } from '../ui/RadarArt';
 import { StageProgress } from '../ui/StageProgress';
-import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { CancelMissionModal } from '../ui/CancelMissionModal';
 
 export interface Mission {
+  declaredAmount?: number | string | null;
   id: string;
   status: string;
   addressText: string;
@@ -56,22 +57,6 @@ export const ActiveMissionsList: React.FC<ActiveMissionsListProps> = ({ missions
 
   const activeMissions = missions.filter((m) => isActive(m.status));
   if (activeMissions.length === 0) return null;
-
-  const handleCancel = async (id: string) => {
-    setActionLoadingId(id);
-    try {
-      const res = await api.post(`/missions/${id}/cancel`, { reason: "Annulé par le client depuis l'accueil" });
-      if (res.data.success) {
-        addNotification({ title: 'Demande annulée', message: "L'intervention a été annulée.", type: 'warning' });
-        onRefresh();
-      }
-    } catch {
-      addNotification({ title: 'Erreur', message: "Impossible d'annuler la demande.", type: 'danger' });
-    } finally {
-      setActionLoadingId(null);
-      setCancelId(null);
-    }
-  };
 
   const handleRelaunch = async (id: string) => {
     setActionLoadingId(id);
@@ -197,16 +182,11 @@ export const ActiveMissionsList: React.FC<ActiveMissionsListProps> = ({ missions
         );
       })}
 
-      <ConfirmDialog
-        isOpen={cancelId !== null}
-        title={copy.cancel}
-        message={copy.cancelMessage}
-        confirmLabel={copy.cancel}
-        cancelLabel={copy.back}
-        tone="danger"
-        isLoading={actionLoadingId === cancelId}
-        onConfirm={() => cancelId && handleCancel(cancelId)}
+      <CancelMissionModal
+        missionId={cancelId}
+        needsReason={!isSearching(activeMissions.find((m) => m.id === cancelId)?.status)}
         onClose={() => setCancelId(null)}
+        onCancelled={onRefresh}
       />
     </div>
   );

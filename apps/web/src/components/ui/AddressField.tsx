@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useProfileCopy } from '../../lib/profileCopy';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { MapPin, Navigation } from 'lucide-react';
+import { addressAt } from '../../services/geocoding';
 
 interface AddressFieldProps {
   label: string;
@@ -27,24 +29,7 @@ const MARKER = L.divIcon({
 
 /** "Street, area, city" for a point, or the coordinates when the lookup fails. */
 async function addressOf(lat: number, lng: number): Promise<string> {
-  try {
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`,
-    );
-    const data = await response.json();
-    if (data && data.display_name) {
-      const parts: string[] = [];
-      if (data.address?.road) parts.push(data.address.road);
-      if (data.address?.suburb || data.address?.neighbourhood)
-        parts.push(data.address.suburb || data.address.neighbourhood);
-      if (data.address?.city || data.address?.town || data.address?.state)
-        parts.push(data.address.city || data.address.town || data.address.state);
-      return parts.length > 0 ? parts.join(', ') : String(data.display_name).split(',').slice(0, 3).join(',');
-    }
-  } catch {
-    /* fall through */
-  }
-  return `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+  return (await addressAt(lat, lng)) ?? `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
 }
 
 /**
@@ -68,6 +53,7 @@ export const AddressField: React.FC<AddressFieldProps> = ({
   const placePin = useRef<((lat: number, lng: number) => void) | null>(null);
   const [isLocating, setIsLocating] = useState(false);
   const [isLookingUp, setIsLookingUp] = useState(false);
+  const p9 = useProfileCopy();
 
   // Keep the latest callbacks without rebuilding the map.
   const callbacks = useRef({ onChange, onCoordinates });
@@ -166,8 +152,8 @@ export const AddressField: React.FC<AddressFieldProps> = ({
           type="button"
           onClick={detect}
           disabled={isLocating}
-          title="Détecter ma position GPS"
-          aria-label="Détecter ma position GPS"
+          title={p9.gps}
+          aria-label={p9.gps}
           className="absolute end-2 p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-brand-500 dark:text-brand-accent hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200/60 dark:border-white/15 transition-all disabled:opacity-50 cursor-pointer"
         >
           <Navigation className="w-4 h-4" />
@@ -175,23 +161,17 @@ export const AddressField: React.FC<AddressFieldProps> = ({
       </div>
 
       <div className="relative isolate rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
-        <div
-          ref={mapEl}
-          className="h-[260px] w-full isolate z-0"
-          aria-label="Carte : cliquez ou déplacez le repère pour choisir l'adresse"
-        />
+        <div ref={mapEl} className="h-[260px] w-full isolate z-0" aria-label={p9.mapLabel} />
         {isLookingUp && (
           <span
             role="status"
             className="absolute bottom-2 start-2 z-[500] rounded-full bg-white dark:bg-slate-900 px-3 py-1 text-xs font-semibold shadow"
           >
-            Recherche de l'adresse…
+            {p9.lookingUp}
           </span>
         )}
       </div>
-      <p className="text-xs text-slate-600 dark:text-slate-300">
-        Cliquez sur la carte ou déplacez le repère : l'adresse se remplit toute seule.
-      </p>
+      <p className="text-xs text-slate-600 dark:text-slate-300">{p9.mapHint}</p>
     </div>
   );
 };

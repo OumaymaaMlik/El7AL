@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { tradeName, type TradeLink } from '../../../shared/types/provider';
 import { useAuthStore } from '../../auth';
+import { useOnReturn } from '../../../services/socket/useOnReturn';
 import { logger } from '../../../shared/utils/logger';
 import { toNumber } from '../../../shared/utils/format';
 import { fetchProfile } from '../api/profile.api';
@@ -37,6 +38,9 @@ export function useProfile() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Back in the app: the balance and the status may have changed meanwhile.
+  useOnReturn(() => void load());
 
   const refresh = async () => {
     setRefreshing(true);

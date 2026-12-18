@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
 import { getApiErrorMessage } from '../../../shared/utils/apiError';
 import { useNotificationStore } from '../../notifications';
@@ -55,7 +55,24 @@ export function useAdminActions(reload: () => void) {
     }
   };
 
-  const setStatus = async (userId: string, status: string) => {
+  /** A second tap on the same item while the first is being sent does nothing. */
+  const running = useRef(new Set<string>());
+  const once = async (key: string, work: () => Promise<void>) => {
+    if (running.current.has(key)) return;
+    running.current.add(key);
+    try {
+      await work();
+    } finally {
+      running.current.delete(key);
+    }
+  };
+
+  const setStatus = (userId: string, status: string) => once(userId, () => sendStatus(userId, status));
+  const approve = (id: string, received: number) => once(id, () => sendApproval(id, received));
+  const reject = (id: string) => once(id, () => sendRejection(id));
+  const closeDispute = (id: string, status: 'RESOLVED' | 'DISMISSED') => once(id, () => sendDecision(id, status));
+
+  const sendStatus = async (userId: string, status: string) => {
     try {
       await updateUserStatus(userId, status);
       success(t('statusUpdated'));
@@ -114,7 +131,7 @@ export function useAdminActions(reload: () => void) {
     }
   };
 
-  const approve = async (topupId: string, receivedAmount: number) => {
+  const sendApproval = async (topupId: string, receivedAmount: number) => {
     try {
       await approveTopup(topupId, receivedAmount);
       success(t('topupApproved'));
@@ -124,7 +141,7 @@ export function useAdminActions(reload: () => void) {
     }
   };
 
-  const reject = async (topupId: string) => {
+  const sendRejection = async (topupId: string) => {
     try {
       await rejectTopup(topupId);
       flashToast({ title: t('topupRejected') });
@@ -134,7 +151,7 @@ export function useAdminActions(reload: () => void) {
     }
   };
 
-  const closeDispute = async (disputeId: string, status: 'RESOLVED' | 'DISMISSED') => {
+  const sendDecision = async (disputeId: string, status: 'RESOLVED' | 'DISMISSED') => {
     try {
       await resolveDispute(disputeId, status);
       success(t(status === 'RESOLVED' ? 'disputeResolved' : 'disputeDismissed'));

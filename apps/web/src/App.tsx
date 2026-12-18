@@ -4,6 +4,7 @@ import { WelcomePage } from './pages/WelcomePage';
 import { LoginPage } from './pages/LoginPage';
 import { NotificationBridge } from './components/notifications/NotificationBridge';
 import { NotificationToast } from './components/notifications/NotificationToast';
+import { RequireRole } from './components/RequireRole';
 
 // Pages other than the first two load when they are opened, so the first visit downloads less.
 const RegisterPage = lazy(() => import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
@@ -54,21 +55,77 @@ export const App: React.FC = () => {
 
           {/* Admin Login & Dedicated Dashboard Routes */}
           <Route path="/admin" element={<AdminLoginPage />} />
-          <Route path="/dashboard_admin" element={<AdminDashboardPage />} />
+          <Route
+            path="/dashboard_admin"
+            element={
+              <RequireRole role="ADMIN">
+                <AdminDashboardPage />
+              </RequireRole>
+            }
+          />
           <Route path="/admin/dashboard" element={<Navigate to="/dashboard_admin" replace />} />
           <Route path="/admin/*" element={<Navigate to="/dashboard_admin" replace />} />
 
           {/* Client Routes */}
-          <Route path="/client/home" element={<ClientHomePage />} />
-          <Route path="/client/tracking" element={<ClientTrackingPage />} />
-          <Route path="/client/profile" element={<ClientProfilePage />} />
+          <Route
+            path="/client/home"
+            element={
+              <RequireRole role="CLIENT">
+                <ClientHomePage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/client/tracking"
+            element={
+              <RequireRole role="CLIENT">
+                <ClientTrackingPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/client/profile"
+            element={
+              <RequireRole role="CLIENT">
+                <ClientProfilePage />
+              </RequireRole>
+            }
+          />
           <Route path="/client/*" element={<Navigate to="/client/home" replace />} />
 
           {/* Provider Routes */}
-          <Route path="/provider/home" element={<ProviderHomePage />} />
-          <Route path="/provider/tracking" element={<ProviderTrackingPage />} />
-          <Route path="/provider/profile" element={<ProviderProfilePage />} />
-          <Route path="/provider/pay" element={<ProviderPayPage />} />
+          <Route
+            path="/provider/home"
+            element={
+              <RequireRole role="PROVIDER">
+                <ProviderHomePage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/provider/tracking"
+            element={
+              <RequireRole role="PROVIDER">
+                <ProviderTrackingPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/provider/profile"
+            element={
+              <RequireRole role="PROVIDER">
+                <ProviderProfilePage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/provider/pay"
+            element={
+              <RequireRole role="PROVIDER">
+                <ProviderPayPage />
+              </RequireRole>
+            }
+          />
           <Route path="/provider/*" element={<Navigate to="/provider/home" replace />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />

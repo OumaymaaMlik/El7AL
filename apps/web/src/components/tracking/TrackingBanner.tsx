@@ -9,12 +9,14 @@ interface TrackingBannerProps {
   categoryName?: string;
   providerFirstName?: string;
   etaMinutes?: number | null;
-  radiusKm?: number;
   createdAt?: string;
 }
 
 /** The server gives up on a search after this many seconds (same on mobile). */
 const SEARCH_SECONDS = 60;
+
+/** How far the search reaches after this many seconds (the server widens it at the same moments). */
+const searchRadiusKm = (seconds: number) => (seconds >= 40 ? 25 : seconds >= 20 ? 10 : 5);
 
 const pad = (n: number) => n.toString().padStart(2, '0');
 
@@ -24,7 +26,6 @@ export const TrackingBanner: React.FC<TrackingBannerProps> = ({
   categoryName = 'Dépannage',
   providerFirstName,
   etaMinutes,
-  radiusKm = 25,
   createdAt,
 }) => {
   const copy = useMissionCopy();
@@ -72,12 +73,12 @@ export const TrackingBanner: React.FC<TrackingBannerProps> = ({
 
   const arrival =
     onTheWay && hasEta
-      ? new Date(Date.now() + (etaMinutes as number) * 60000).toLocaleTimeString([], {
+      ? new Date(Date.now() + (etaMinutes as number) * 60000).toLocaleTimeString('fr-FR', {
           hour: '2-digit',
           minute: '2-digit',
         })
       : searching
-        ? `${radiusKm} km`
+        ? `${searchRadiusKm(SEARCH_SECONDS - secondsRemaining)} km`
         : '';
 
   return (

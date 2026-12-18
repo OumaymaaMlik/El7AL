@@ -10,7 +10,7 @@ const SEARCH_DURATION_SECONDS = 60;
 
 /**
  * The client's artisan search: a 60-second countdown that progressively widens the radius
- * (5 km -> 10 km -> 20 km), and cancellation / timeout handling.
+ * (5 km -> 10 km -> 25 km, as the server does), and cancellation / timeout handling.
  */
 export function useMissionSearch() {
   const { t } = useTranslation();
@@ -62,7 +62,7 @@ export function useMissionSearch() {
           ? [5, t('searchRange5km')]
           : nextSeconds > 20
             ? [10, t('searchRange10km')]
-            : [20, t('searchRange20km')];
+            : [25, t('searchRange25km')];
 
       useMissionStore.setState({ searchTimerSeconds: nextSeconds, searchRadiusKm, searchStatusText });
     }, 1000);

@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -22,6 +23,9 @@ const MAX_WIDTHS = {
   xl: 'max-w-xl',
 };
 
+/** The open dialogs, the one on top last. */
+const stack: object[] = [];
+
 /**
  * A dialog that screen readers announce as one, keeps keyboard focus inside while open,
  * closes with Escape, and gives focus back to whatever opened it.
@@ -43,6 +47,8 @@ export const Modal: React.FC<ModalProps> = ({
     if (!isOpen) return;
 
     const opener = document.activeElement as HTMLElement | null;
+    const self = {};
+    stack.push(self);
     document.body.style.overflow = 'hidden';
 
     // Move focus into the dialog (the first field if there is one, otherwise the panel itself).
@@ -51,6 +57,7 @@ export const Modal: React.FC<ModalProps> = ({
     (first ?? panel)?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (stack[stack.length - 1] !== self) return;
       if (e.key === 'Escape') {
         onCloseRef.current();
         return;
@@ -74,7 +81,8 @@ export const Modal: React.FC<ModalProps> = ({
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
-      document.body.style.overflow = '';
+      stack.splice(stack.indexOf(self), 1);
+      if (stack.length === 0) document.body.style.overflow = '';
       window.removeEventListener('keydown', onKeyDown);
       opener?.focus?.();
     };
@@ -82,7 +90,8 @@ export const Modal: React.FC<ModalProps> = ({
 
   if (!isOpen) return null;
 
-  return (
+  // Drawn at the end of the page: inside <main> it would stay under the sticky header and the tab bar.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
@@ -111,7 +120,7 @@ export const Modal: React.FC<ModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-11 h-11 -me-2 grid place-items-center rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-light-tile dark:hover:bg-dark-surface transition-colors"
+              className="w-11 h-11 -me-2 ms-auto grid place-items-center rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-light-tile dark:hover:bg-dark-surface transition-colors"
               aria-label="Fermer"
             >
               <X className="w-5 h-5" />
@@ -121,6 +130,7 @@ export const Modal: React.FC<ModalProps> = ({
 
         <div>{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

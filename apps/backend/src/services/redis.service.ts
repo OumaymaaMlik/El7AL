@@ -59,3 +59,17 @@ export async function acquireMissionLock(missionId: string, providerId: string, 
   const result = await redis.set(lockKey, providerId, 'PX', ttlMs, 'NX');
   return result === 'OK';
 }
+
+/**
+ * Runs `work` while holding a short lock, so that the same person cannot do the same thing twice at once (a double
+ * tap, two devices). The second caller is refused with `busyMessage`.
+ */
+export async function withLock<T>(key: string, busyMessage: string, work: () => Promise<T>): Promise<T> {
+  const lockKey = `lock:${key}`;
+  if ((await redis.set(lockKey, '1', 'PX', 10000, 'NX')) !== 'OK') throw new Error(busyMessage);
+  try {
+    return await work();
+  } finally {
+    await redis.del(lockKey);
+  }
+}

@@ -1,11 +1,11 @@
 import React from 'react';
-import { AlertCircle, CheckCircle2, XCircle } from 'lucide-react';
+import { CheckCircle2, Inbox, XCircle } from 'lucide-react';
 import { Button } from '../ui/Button';
 
 const TONES = {
   cancelled: { Icon: XCircle, box: 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400' },
   completed: { Icon: CheckCircle2, box: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400' },
-  none: { Icon: AlertCircle, box: 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400' },
+  none: { Icon: Inbox, box: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' },
 };
 
 /** What a tracking screen shows when there is nothing to follow: cancelled, finished, or no mission at all. */

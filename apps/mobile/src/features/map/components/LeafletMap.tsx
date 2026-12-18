@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { View, StyleSheet, Platform, type StyleProp, type ViewStyle } from 'react-native';
 import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
 
@@ -14,6 +14,8 @@ export function LeafletMap({ lat, lng, onLocationSelect, style }: LeafletMapProp
   // react-native-webview's component type does not resolve under this repo's React types, so it is cast once here.
   const WebViewComponent = WebView as unknown as React.ComponentType<WebViewProps & { ref?: React.Ref<WebView> }>;
 
+  // The page is built from the first point only: a tap moves the pin inside the page, without reloading it.
+  const [start] = useState({ lat, lng });
   const htmlContent = `
     <!DOCTYPE html>
     <html>
@@ -29,13 +31,13 @@ export function LeafletMap({ lat, lng, onLocationSelect, style }: LeafletMapProp
       <body>
         <div id="map"></div>
         <script>
-          var map = L.map('map').setView([${lat}, ${lng}], 13);
+          var map = L.map('map').setView([${start.lat}, ${start.lng}], 15);
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors',
             maxZoom: 19
           }).addTo(map);
 
-          var marker = L.marker([${lat}, ${lng}], { draggable: true }).addTo(map);
+          var marker = L.marker([${start.lat}, ${start.lng}], { draggable: true }).addTo(map);
 
           marker.on('dragend', function (e) {
             var position = marker.getLatLng();

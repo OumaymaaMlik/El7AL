@@ -57,7 +57,7 @@ export function buildLiveMapHtml(): string {
 
     function drawRoute(from, to) {
       if (straightLine) { map.removeLayer(straightLine); straightLine = null; }
-      straightLine = L.polyline([[from.lat, from.lng], [to.lat, to.lng]], { color: '#0D5C3A', weight: 3, dashArray: '6 8', opacity: 0.7 }).addTo(map);
+      if (!routeLine) straightLine = L.polyline([[from.lat, from.lng], [to.lat, to.lng]], { color: '#0D5C3A', weight: 3, dashArray: '6 8', opacity: 0.7 }).addTo(map);
 
       var key = from.lat.toFixed(3) + ',' + from.lng.toFixed(3) + '>' + to.lat.toFixed(4) + ',' + to.lng.toFixed(4);
       if (key === lastRouteKey || Date.now() - lastRouteAt < 15000) return;

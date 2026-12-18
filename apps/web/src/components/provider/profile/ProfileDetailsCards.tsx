@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useProfileCopy } from '../../../lib/profileCopy';
 import { ChangeEmailModal } from '../../ui/ChangeEmailModal';
 import { Check, FileText } from 'lucide-react';
 import { AddressField } from '../../ui/AddressField';
@@ -30,6 +31,7 @@ interface InfoProps {
 export const ProfileInfoCard: React.FC<InfoProps> = (p) => {
   const addNotification = useNotificationStore((s) => s.addNotification);
   const [changingEmail, setChangingEmail] = useState(false);
+  const p9 = useProfileCopy();
   return (
     <div className={CARD}>
       <ChangeEmailModal
@@ -38,11 +40,11 @@ export const ProfileInfoCard: React.FC<InfoProps> = (p) => {
         currentEmail={p.email}
         onChanged={p.onEmailChanged}
       />
-      <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Informations</h3>
+      <h3 className="text-base font-extrabold text-slate-900 dark:text-white">{p9.info}</h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
         <div className="sm:col-span-2">
-          <label className={LABEL}>Nom et prénom *</label>
+          <label className={LABEL}>{p9.fullName} *</label>
           <input
             type="text"
             value={p.fullName}
@@ -52,11 +54,11 @@ export const ProfileInfoCard: React.FC<InfoProps> = (p) => {
           />
         </div>
         <div>
-          <label className={LABEL}>Téléphone</label>
-          <input type="text" value={p.phoneNumber} readOnly className={`${FIELD} opacity-70`} />
+          <label className={LABEL}>{p9.phone}</label>
+          <input type="text" dir="ltr" value={p.phoneNumber} readOnly className={`${FIELD} opacity-70`} />
         </div>
         <div>
-          <label className={LABEL}>Adresse e-mail</label>
+          <label className={LABEL}>{p9.email}</label>
           <div className="flex gap-2">
             <input type="email" value={p.email} readOnly className={`${FIELD} opacity-70`} />
             <button
@@ -64,18 +66,15 @@ export const ProfileInfoCard: React.FC<InfoProps> = (p) => {
               onClick={() => setChangingEmail(true)}
               className="px-4 rounded-2xl border border-slate-200 dark:border-slate-700 font-bold text-brand-500 dark:text-brand-accent hover:border-brand-500 transition-colors"
             >
-              Modifier
+              {p9.edit}
             </button>
           </div>
         </div>
-        <p className="sm:col-span-2 text-slate-500 dark:text-slate-400">
-          L&apos;e-mail se change avec un code envoyé à la nouvelle adresse. Pour changer de numéro de téléphone,
-          contactez le support El 7al.
-        </p>
+        <p className="sm:col-span-2 text-slate-500 dark:text-slate-400">{p9.emailNote}</p>
       </div>
 
       <AddressField
-        label="Adresse d'intervention"
+        label={p9.address}
         value={p.address}
         onChange={p.onAddress}
         lat={p.coords?.lat}
@@ -85,10 +84,10 @@ export const ProfileInfoCard: React.FC<InfoProps> = (p) => {
       />
 
       <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs">
-        <span className={LABEL}>Pièce d&apos;identité</span>
+        <span className={LABEL}>{p9.idDocument}</span>
         <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center gap-2.5 text-slate-700 dark:text-slate-300 font-semibold">
           <FileText className="w-4 h-4 text-brand-500 dark:text-brand-accent" />
-          {p.hasDocument ? "Pièce fournie à l'inscription" : 'Aucun document enregistré'}
+          {p.hasDocument ? p9.idProvided : p9.idNone}
         </div>
       </div>
     </div>
@@ -105,50 +104,51 @@ interface TradesProps {
 }
 
 /** The artisan's trade (fixed since sign-up), how far they travel, and the written presentation. */
-export const ProfileTradesCard: React.FC<TradesProps> = (p) => (
-  <div className={CARD}>
-    <h3 className="text-base font-extrabold text-slate-900 dark:text-white">Métier, zone et présentation</h3>
+export const ProfileTradesCard: React.FC<TradesProps> = (p) => {
+  const p9 = useProfileCopy();
+  return (
+    <div className={CARD}>
+      <h3 className="text-base font-extrabold text-slate-900 dark:text-white">{p9.tradeZone}</h3>
 
-    <div className="space-y-3">
-      <span className="block text-xs font-bold text-slate-700 dark:text-slate-300">Mon métier</span>
-      <div className="flex flex-wrap gap-2">
-        {p.trades
-          .filter((trade) => p.selected.includes(trade.id))
-          .map((trade) => (
-            <span
-              key={trade.id}
-              className="px-4 py-2 rounded-full text-xs font-extrabold border bg-brand-500 text-white border-brand-500"
+      <div className="space-y-3">
+        <span className="block text-xs font-bold text-slate-700 dark:text-slate-300">{p9.myTrade}</span>
+        <div className="flex flex-wrap gap-2">
+          {p.trades
+            .filter((trade) => p.selected.includes(trade.id))
+            .map((trade) => (
+              <span
+                key={trade.id}
+                className="px-4 py-2 rounded-full text-xs font-extrabold border bg-brand-500 text-white border-brand-500"
+              >
+                <Check className="w-3.5 h-3.5 inline me-1 stroke-[3]" />
+                {trade.name}
+              </span>
+            ))}
+        </div>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{p9.tradeFixed}</p>
+      </div>
+
+      <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <span className="block text-xs font-bold text-slate-700 dark:text-slate-300">{p9.radius}</span>
+        <div className="grid grid-cols-5 gap-2">
+          {RADIUS_OPTIONS.map((km) => (
+            <button
+              key={km}
+              type="button"
+              aria-pressed={p.radiusKm === km}
+              onClick={() => p.onRadius(km)}
+              className={`py-3 rounded-2xl font-extrabold text-xs transition-all border text-center ${p.radiusKm === km ? 'bg-brand-500 text-white border-brand-500' : CHOICE_IDLE}`}
             >
-              <Check className="w-3.5 h-3.5 inline me-1 stroke-[3]" />
-              {trade.name}
-            </span>
+              {km} km
+            </button>
           ))}
+        </div>
       </div>
-      <p className="text-xs text-slate-500 dark:text-slate-400">
-        Le métier est choisi à l&apos;inscription et ne peut pas être modifié.
-      </p>
-    </div>
 
-    <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-      <span className="block text-xs font-bold text-slate-700 dark:text-slate-300">Rayon d&apos;intervention</span>
-      <div className="grid grid-cols-5 gap-2">
-        {RADIUS_OPTIONS.map((km) => (
-          <button
-            key={km}
-            type="button"
-            aria-pressed={p.radiusKm === km}
-            onClick={() => p.onRadius(km)}
-            className={`py-3 rounded-2xl font-extrabold text-xs transition-all border text-center ${p.radiusKm === km ? 'bg-brand-500 text-white border-brand-500' : CHOICE_IDLE}`}
-          >
-            {km} km
-          </button>
-        ))}
+      <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-xs">
+        <label className={LABEL}>{p9.bio}</label>
+        <textarea rows={3} value={p.bio} onChange={(e) => p.onBio(e.target.value)} className={`${FIELD} p-4`} />
       </div>
     </div>
-
-    <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-xs">
-      <label className={LABEL}>Présentation écrite</label>
-      <textarea rows={3} value={p.bio} onChange={(e) => p.onBio(e.target.value)} className={`${FIELD} p-4`} />
-    </div>
-  </div>
-);
+  );
+};

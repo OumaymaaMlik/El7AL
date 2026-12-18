@@ -3,13 +3,13 @@ import { redis } from '../../services/redis.service.js';
 import { MissionStatus } from '@el7al/shared';
 import { publish } from '../../events/domain-events.js';
 import { calculateDistanceKm } from '../../utils/geo.js';
+import { searchRadiusKm } from './mission.radius.js';
+import { findCandidateProviders } from './mission.matching.js';
 import { logger } from '../../utils/logger.js';
 import { isBlocked } from '../wallet/wallet.standing.js';
-import { COMMISSION_FEE_TND } from '../../config/business.js';
+import { COMMISSION_FEE_TND, TERMS_VERSION } from '../../config/business.js';
 import { ONGOING_STATUSES } from './mission.matching.js';
 
-/** The same reach as a new request. */
-const OFFER_RADIUS_KM = 25;
 const REMEMBER_SECONDS = 15 * 60;
 
 const offeredKey = (missionId: string) => `mission:offered:${missionId}`;
@@ -39,9 +39,12 @@ export async function forgetChosen(missionId: string) {
   await redis.del(chosenKey(missionId));
 }
 
-async function isLeftOut(missionId: string, providerId: string) {
-  const chosen = await redis.smembers(chosenKey(missionId));
-  return chosen.length > 0 && !chosen.includes(providerId);
+/** How far this request reaches for this artisan right now, or null when it is reserved for other artisans. */
+async function reachFor(mission: { id: string; updatedAt: Date }, providerId: string) {
+  const chosen = await redis.smembers(chosenKey(mission.id));
+  if (chosen.length === 0) return searchRadiusKm(mission.updatedAt);
+  // A request sent to artisans picked by the client does not start small.
+  return chosen.includes(providerId) ? 25 : null;
 }
 
 /** An artisan who refused a request is not shown it again. */
@@ -64,6 +67,7 @@ async function availableArtisan(providerUserId: string) {
     },
   });
   if (!profile || !profile.isAvailable || profile.user.status !== 'ACTIVE') return null;
+  if (profile.termsVersion !== TERMS_VERSION) return null;
   if (profile.acceptedMissions.length > 0 || profile.currentLat === null || profile.currentLng === null) return null;
   return (await isBlocked(profile)) ? null : profile;
 }
@@ -93,9 +97,9 @@ export async function offerOpenMissionsTo(providerUserId: string): Promise<void>
         mission.pickupLat,
         mission.pickupLng,
       );
-      if (distance > OFFER_RADIUS_KM) continue;
+      const reach = await reachFor(mission, profile.id);
+      if (reach === null || distance > Math.min(reach, profile.radiusKm)) continue;
       if (await redis.sismember(declinedKey(mission.id), providerUserId)) continue;
-      if (await isLeftOut(mission.id, profile.id)) continue;
       const firstTime = !(await redis.sismember(offeredKey(mission.id), providerUserId));
       await rememberOffered(mission.id, [providerUserId]);
       await publish('mission.offeredLate', {
@@ -121,5 +125,45 @@ export async function offerOpenMissionsTo(providerUserId: string): Promise<void>
     }
   } catch (err) {
     logger.warn({ err }, 'Could not send open requests to an artisan');
+  }
+}
+
+/**
+ * The search for this mission now reaches `km`: the artisans who came into range and have not had the offer (or
+ * refused it) receive it. Does nothing once the mission was accepted or closed.
+ */
+export async function widenSearch(missionId: string, km: number): Promise<void> {
+  const mission = await db.mission.findUnique({
+    where: { id: missionId },
+    include: { category: true, client: { include: { user: true } } },
+  });
+  if (!mission || mission.status !== MissionStatus.BROADCASTED || mission.providerId) return;
+  if ((await redis.scard(chosenKey(missionId))) > 0) return;
+
+  const candidates = await findCandidateProviders(mission.categoryId, mission.pickupLat, mission.pickupLng, km);
+  for (const { userId } of candidates) {
+    if (await redis.sismember(offeredKey(missionId), userId)) continue;
+    if (await redis.sismember(declinedKey(missionId), userId)) continue;
+    await rememberOffered(missionId, [userId]);
+    await publish('mission.offeredLate', {
+      mission: {
+        id: mission.id,
+        categoryId: mission.categoryId,
+        categoryName: mission.category.name,
+        addressText: mission.addressText,
+        description: mission.description,
+        commissionFee: Number(mission.commissionFee) || COMMISSION_FEE_TND,
+        pickupLat: mission.pickupLat,
+        pickupLng: mission.pickupLng,
+        createdAt: mission.createdAt,
+      },
+      client: {
+        userId: mission.client.userId,
+        fullName: mission.client.user.fullName,
+        avatarUrl: mission.client.user.avatarUrl,
+      },
+      providerUserId: userId,
+      firstTime: true,
+    });
   }
 }

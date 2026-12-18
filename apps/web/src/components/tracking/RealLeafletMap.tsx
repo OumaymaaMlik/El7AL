@@ -13,6 +13,8 @@ interface RealLeafletMapProps {
   etaMinutes?: number | null;
   distanceKm?: number | null;
   radiusKm?: number;
+  /** Name under the client's pin (the artisan sees "Client", not "Your position"). */
+  clientLabel?: string;
 }
 
 export const RealLeafletMap: React.FC<RealLeafletMapProps> = ({
@@ -24,6 +26,7 @@ export const RealLeafletMap: React.FC<RealLeafletMapProps> = ({
   providerName,
   etaMinutes,
   radiusKm = 15,
+  clientLabel = 'Votre position',
 }) => {
   const safeClientLat =
     clientLat !== null && clientLat !== undefined && !isNaN(Number(clientLat)) ? Number(clientLat) : 36.8065;
@@ -43,6 +46,9 @@ export const RealLeafletMap: React.FC<RealLeafletMapProps> = ({
     circle1?: L.Circle;
     circle2?: L.Circle;
   }>({});
+
+  // The view is framed once per situation, so a moving artisan does not undo the user's zoom.
+  const framed = useRef<'none' | 'client' | 'both'>('none');
 
   useEffect(() => {
     if (!mapRef.current) return;
@@ -84,7 +90,7 @@ export const RealLeafletMap: React.FC<RealLeafletMapProps> = ({
             </svg>
           </div>
           <span style="background:#ffffff; color:#0f172a; font-size:11px; font-weight:800; padding:3px 10px; border-radius:12px; margin-top:4px; border:1px solid #e2e8f0; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.15);">
-            Votre position
+            ${clientLabel}
           </span>
         </div>
       `,
@@ -102,7 +108,7 @@ export const RealLeafletMap: React.FC<RealLeafletMapProps> = ({
         html: `
           <div style="display:flex; flex-direction:column; align-items:center;">
             <span style="background:#042416; color:#A3E635; font-size:11px; font-weight:900; padding:4px 10px; border-radius:12px; margin-bottom:4px; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.3); border:1px solid #0D5C3A;">
-              ${providerName || 'Artisan'} - ${etaMinutes !== null && etaMinutes !== undefined ? etaMinutes : 12} min
+              ${providerName || 'Artisan'}${etaMinutes !== null && etaMinutes !== undefined ? ` - ${etaMinutes} min` : ''}
             </span>
             <div style="width:44px; height:44px; border-radius:50%; background:#22C55E; border:3px solid #ffffff; color:#ffffff; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 25px rgba(0,0,0,0.3);">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -134,7 +140,8 @@ export const RealLeafletMap: React.FC<RealLeafletMapProps> = ({
         [safeClientLat, safeClientLng],
         [safeProviderLat!, safeProviderLng!],
       ]);
-      map.fitBounds(bounds, { padding: [70, 70] });
+      if (framed.current !== 'both') map.fitBounds(bounds, { padding: [70, 70] });
+      framed.current = 'both';
     } else {
       // Draw Search Radius Circles matching Mockup State 1
       const circle1 = L.circle([safeClientLat, safeClientLng], {
@@ -156,9 +163,10 @@ export const RealLeafletMap: React.FC<RealLeafletMapProps> = ({
       layersRef.current.circle1 = circle1;
       layersRef.current.circle2 = circle2;
 
-      map.setView([safeClientLat, safeClientLng], 12);
+      if (framed.current !== 'client') map.setView([safeClientLat, safeClientLng], 12);
+      framed.current = 'client';
     }
-  }, [safeClientLat, safeClientLng, safeProviderLat, safeProviderLng, providerName, etaMinutes, radiusKm]);
+  }, [safeClientLat, safeClientLng, safeProviderLat, safeProviderLng, providerName, etaMinutes, radiusKm, clientLabel]);
 
   return (
     <div className="relative isolate overflow-hidden rounded-tile border border-slate-200 dark:border-slate-800 bg-slate-900 text-white min-h-[380px] flex flex-col justify-between">

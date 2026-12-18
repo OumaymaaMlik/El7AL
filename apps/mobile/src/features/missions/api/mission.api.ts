@@ -58,8 +58,10 @@ export async function acceptMission(missionId: string) {
   return res.data?.success ? (res.data.data as ActiveMission) : null;
 }
 
+/** The position now goes with it, so the arrival time announced to the client is right. */
 export async function startRoute(missionId: string) {
-  await api.post(`/missions/${missionId}/start-route`);
+  const position = await getCurrentCoords({ precise: true });
+  await api.post(`/missions/${missionId}/start-route`, position ?? {});
 }
 
 /** The server accepts the arrival only close to the client, so the current position goes with it. */

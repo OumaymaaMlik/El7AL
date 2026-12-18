@@ -5,12 +5,25 @@ interface DutyPanelProps {
   firstName: string;
   isOnline: boolean;
   canGoOnline: boolean;
+  busy?: boolean;
+  /** The figures are not known yet. */
+  loading?: boolean;
   onToggle: () => void;
   stats: { done: number; rating: number | null; ongoing: number };
 }
 
 /** The green panel: the one on/off switch that matters and three real figures. */
-export const DutyPanel: React.FC<DutyPanelProps> = ({ firstName, isOnline, canGoOnline, onToggle, stats }) => {
+export const DutyPanel: React.FC<DutyPanelProps> = ({
+  firstName,
+  isOnline,
+  canGoOnline,
+  busy,
+  loading,
+  onToggle,
+  stats,
+}) => {
+  // Only going online can be refused; an artisan can always go offline.
+  const locked = !isOnline && !canGoOnline;
   const copy = useProviderCopy();
   const figures = [
     { label: copy.statDone, value: String(stats.done) },
@@ -32,11 +45,12 @@ export const DutyPanel: React.FC<DutyPanelProps> = ({ firstName, isOnline, canGo
           type="button"
           role="switch"
           aria-checked={isOnline}
-          disabled={!canGoOnline}
+          disabled={locked || busy}
+          aria-busy={busy}
           onClick={onToggle}
           className={`h-16 ps-2 pe-6 rounded-full border-[1.5px] inline-flex items-center gap-3.5 font-bold text-base transition-colors ${
-            !canGoOnline
-              ? 'border-white/30 text-white/60 cursor-not-allowed'
+            locked || busy
+              ? 'border-white/30 text-white/60 cursor-wait'
               : isOnline
                 ? 'bg-brand-accent border-brand-accent text-brand-on-accent'
                 : 'border-white/50 text-white hover:bg-white/10'
@@ -57,7 +71,7 @@ export const DutyPanel: React.FC<DutyPanelProps> = ({ firstName, isOnline, canGo
           <div key={stat.label} className={`${i > 0 ? 'ps-3 sm:ps-6 border-s border-white/20' : ''} min-w-0`}>
             <dt className="micro !text-white/80">{stat.label}</dt>
             <dd className="mt-1.5 font-display font-extrabold text-[clamp(28px,4vw,44px)] leading-[1.1] tabular-nums text-white">
-              {stat.value}
+              {loading ? '…' : stat.value}
             </dd>
           </div>
         ))}

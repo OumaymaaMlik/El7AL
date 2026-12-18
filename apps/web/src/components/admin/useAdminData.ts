@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useRef, useEffect, useState } from 'react';
 import { api, apiErrorMessage } from '../../services/api';
 import { useNotificationStore } from '../../store/useNotificationStore';
 
@@ -33,8 +33,12 @@ export function useAdminData<T>(path: string, initial: T) {
 /** Runs an admin action and reports the result in a notification. Returns true when it succeeded. */
 export function useAdminAction() {
   const addNotification = useNotificationStore((s) => s.addNotification);
+  // A second click while the first request is out is ignored, so nothing is sent twice.
+  const running = useRef(false);
   return useCallback(
     async (run: () => Promise<unknown>, success: { title: string; message: string; type?: 'success' | 'warning' }) => {
+      if (running.current) return false;
+      running.current = true;
       try {
         await run();
         addNotification({ ...success, type: success.type ?? 'success' });
@@ -42,6 +46,8 @@ export function useAdminAction() {
       } catch (err) {
         addNotification({ title: 'Erreur', message: apiErrorMessage(err, 'Action impossible.'), type: 'danger' });
         return false;
+      } finally {
+        running.current = false;
       }
     },
     [addNotification],

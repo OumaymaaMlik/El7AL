@@ -199,7 +199,7 @@ export const NotificationBridge: React.FC = () => {
       if (!m || m.system || m.senderId === user.id) return;
       const { pathname: path, search: query } = latest.current;
       // The conversation is on screen when this job's tracking page is open.
-      if (path === trackingUrl && (!m.missionId || query.includes(m.missionId))) return;
+      if (path === trackingUrl && (!m.missionId || !query.includes('id=') || query.includes(m.missionId))) return;
       add({
         kind: 'CHAT',
         title: m.senderName || text().message,

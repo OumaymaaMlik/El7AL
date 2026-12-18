@@ -164,7 +164,8 @@ export async function getUserProfile(userId: string) {
 
 interface ProfileChanges {
   fullName?: string;
-  avatarUrl?: string;
+  /** null removes the photo. */
+  avatarUrl?: string | null;
   defaultAddress?: string;
   defaultLat?: number;
   defaultLng?: number;
@@ -203,7 +204,7 @@ export async function updateUserProfile(userId: string, data: ProfileChanges) {
     where: { id: userId },
     data: {
       ...(data.fullName ? { fullName: data.fullName } : {}),
-      ...(data.avatarUrl ? { avatarUrl: data.avatarUrl } : {}),
+      ...(data.avatarUrl ? { avatarUrl: data.avatarUrl } : data.avatarUrl === null ? { avatarUrl: null } : {}),
       ...(data.pushToken ? { pushToken: data.pushToken } : {}),
       ...(newPasswordHash ? { passwordHash: newPasswordHash } : {}),
     },

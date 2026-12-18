@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, AppState, Dimensions, Easing, PanResponder, type AppStateStatus } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { logger } from '../../../shared/utils/logger';
 import { useAuthStore } from '../../auth';
 import { fetchMission, type Mission } from '../../missions';
@@ -15,6 +15,7 @@ const CLOSE_MS = 200;
  * while the tab is focused and the app is in the foreground.
  */
 export function useDiscussion(deepLinkMissionId?: string) {
+  const router = useRouter();
   const userId = useAuthStore((state) => state.user?.id);
   const [selected, setSelected] = useState<Mission | null>(null);
 
@@ -46,9 +47,13 @@ export function useDiscussion(deepLinkMissionId?: string) {
   useEffect(() => {
     if (!deepLinkMissionId) return;
     fetchMission(deepLinkMissionId)
-      .then((mission) => mission && setSelected(mission))
+      .then((mission) => {
+        if (mission) setSelected(mission);
+        // Cleared, so the next tap on a notification for this job is noticed.
+        router.setParams({ missionId: undefined });
+      })
       .catch((e) => logger.warn('Deep link chat error:', e));
-  }, [deepLinkMissionId]);
+  }, [deepLinkMissionId, router]);
 
   // Slide in when a discussion opens.
   const selectedId = selected?.id;

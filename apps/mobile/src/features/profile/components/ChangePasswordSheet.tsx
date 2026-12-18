@@ -33,10 +33,10 @@ export function ChangePasswordSheet({ form }: { form: EditProfileForm }) {
       <View style={styles.form}>
         <Input
           label={t('oldPasswordLabel')}
-          placeholder="••••••••"
           value={password.oldPassword}
           onChangeText={password.setOldPassword}
           secureTextEntry
+          placeholder="••••••••"
           icon={icon}
           autoComplete="current-password"
           returnKeyType="next"
@@ -46,10 +46,10 @@ export function ChangePasswordSheet({ form }: { form: EditProfileForm }) {
         <Input
           inputRef={next}
           label={t('newPassword')}
-          placeholder="••••••••"
           value={password.newPassword}
           onChangeText={password.setNewPassword}
           secureTextEntry
+          placeholder="••••••••"
           icon={icon}
           autoComplete="new-password"
           hint={t('passwordHint')}
@@ -63,10 +63,10 @@ export function ChangePasswordSheet({ form }: { form: EditProfileForm }) {
         <Input
           inputRef={confirm}
           label={t('confirmNewPasswordLabel')}
-          placeholder="••••••••"
           value={password.confirmPassword}
           onChangeText={password.setConfirmPassword}
           secureTextEntry
+          placeholder="••••••••"
           icon={icon}
           autoComplete="new-password"
           error={password.mismatch ? t('passwordsDiffer') : undefined}

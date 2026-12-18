@@ -13,6 +13,8 @@ import { useLanguageStore } from '../store/useLanguageStore';
 import { useTranslation } from '../hooks/useTranslation';
 import { useMissionCopy } from '../lib/missionCopy';
 import { api } from '../services/api';
+import { getSocket } from '../services/socket';
+import { onServerEvent } from '../services/serverEvents';
 import { isActive } from '../lib/mission';
 import { useNotificationStore } from '../store/useNotificationStore';
 
@@ -56,9 +58,9 @@ export const ClientHomePage: React.FC = () => {
     }
   }, [addNotification]);
 
-  const fetchMissions = useCallback(async () => {
+  const fetchMissions = useCallback(async (quiet = false) => {
     try {
-      setIsLoadingMissions(true);
+      if (!quiet) setIsLoadingMissions(true);
       const res = await api.get('/missions/history');
       if (res.data?.success && Array.isArray(res.data.data)) {
         setMissions(res.data.data);
@@ -77,12 +79,27 @@ export const ClientHomePage: React.FC = () => {
     void fetchMissions();
   }, [fetchCategories, fetchMissions]);
 
+  useEffect(() => {
+    const socket = getSocket();
+    const events = ['mission:accepted', 'mission:status_update', 'mission:completed', 'mission:cancelled'] as const;
+    const stops = events.map((event) => onServerEvent(socket, event, () => void fetchMissions(true)));
+    return () => stops.forEach((stop) => stop());
+  }, [fetchMissions]);
+
+  const [savedAddress, setSavedAddress] = useState(user?.defaultAddress ?? '');
+  useEffect(() => {
+    void api
+      .get('/users/me')
+      .then((res) => setSavedAddress(res.data?.data?.clientProfile?.defaultAddress ?? ''))
+      .catch(() => undefined);
+  }, []);
+
   // The composer asks for confirmation in the request dialog, with what was typed as defaults.
   const handleLaunchFromComposer = (
     category: Category,
     address: string,
-    lat: number,
-    lng: number,
+    lat: number | undefined,
+    lng: number | undefined,
     urgency: UrgencyLevel,
     problemDesc: string,
   ) => {
@@ -112,7 +129,7 @@ export const ClientHomePage: React.FC = () => {
       <div className="flex flex-col gap-10 sm:gap-12">
         {/* The request in progress (if any) comes first and replaces the new-request entry points */}
         {hasActiveMission ? (
-          <ActiveMissionsList missions={missions} onRefresh={fetchMissions} />
+          <ActiveMissionsList missions={missions} onRefresh={() => void fetchMissions()} />
         ) : (
           <header className="flex flex-col items-center gap-3 text-center">
             <span className="micro">{copy.hello(firstName)}</span>
@@ -133,7 +150,7 @@ export const ClientHomePage: React.FC = () => {
           <div className="max-w-[880px] w-full mx-auto">
             <RequestComposer
               categories={categories}
-              defaultAddress={user?.defaultAddress}
+              defaultAddress={savedAddress}
               onLaunchRequest={handleLaunchFromComposer}
             />
           </div>

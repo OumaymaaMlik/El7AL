@@ -56,11 +56,16 @@ export interface ApiMission {
   pickupLng?: number | null;
   radiusKm?: number | null;
   createdAt?: string;
+  updatedAt?: string;
   category?: { name: string } | null;
   client?: { user?: { fullName: string; phoneNumber?: string } } | null;
   provider?: {
     user: { fullName: string; phoneNumber: string; avatarUrl?: string };
     bio?: string;
+    currentLat?: number | null;
+    currentLng?: number | null;
+    ratingAverage?: number;
+    totalRatings?: number;
     categories?: Array<{ category: { name: string } }>;
   } | null;
   messages?: ChatMessage[];

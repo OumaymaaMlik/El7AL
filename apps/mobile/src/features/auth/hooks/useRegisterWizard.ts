@@ -273,7 +273,7 @@ export function useRegisterWizard(initialRole: RegisterRole) {
     goBackStep,
     submit,
     performRegister,
-    goToLogin: () => router.push(ROUTES.login),
+    goToLogin: () => router.replace(ROUTES.login),
     exit: () => (router.canGoBack() ? router.back() : router.replace(ROUTES.welcome)),
   };
 }

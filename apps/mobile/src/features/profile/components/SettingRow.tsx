@@ -50,5 +50,5 @@ export function SettingRow({ Icon, label, right, onPress }: Props) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 },
   tile: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  label: { flex: 1, fontSize: 15, lineHeight: 20 },
+  label: { flex: 1, minWidth: 88, fontSize: 15, lineHeight: 20 },
 });

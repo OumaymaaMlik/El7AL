@@ -11,6 +11,7 @@ import { useThemeStore } from '../../../shared/store/useThemeStore';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
 import { ROUTES } from '../../../navigation/routes';
 import { useAuthStore } from '../../auth';
+import { useOnReturn } from '../../../services/socket/useOnReturn';
 import { useActiveMissionSync } from '../../missions/hooks/useActiveMissionSync';
 import { useMissionFlow } from '../../missions/hooks/useMissionFlow';
 import { useMissionSearch } from '../../missions/hooks/useMissionSearch';
@@ -65,6 +66,11 @@ export function HomeScreen() {
   const dashboard = useProviderDashboard(history, completedCount);
 
   const [refreshing, setRefreshing] = useState(false);
+
+  // Coming back to the app: the money figures may have changed while it was in the background.
+  useOnReturn(() => {
+    if (isProviderRole) void dashboard.load();
+  });
 
   // Only an overdue amount stops an artisan; this week's commission is shown as "to pay".
   const providerBlock = isProviderRole && dashboard.wallet?.blocked ? 'COMMISSION' : null;

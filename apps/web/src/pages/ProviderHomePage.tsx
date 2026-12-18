@@ -24,6 +24,7 @@ export const ProviderHomePage: React.FC = () => {
 
   const isOnline = useProviderStore((s) => s.isOnline);
   const setOnline = useProviderStore((s) => s.setOnline);
+  const switching = useProviderStore((s) => s.isBusy);
   const accountStatus = useProviderStore((s) => s.accountStatus);
   const verificationNote = useProviderStore((s) => s.verificationNote);
   const ratingAverage = useProviderStore((s) => s.ratingAverage);
@@ -43,7 +44,7 @@ export const ProviderHomePage: React.FC = () => {
   const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: 'ongoing', label: copy.tabOngoing, count: missions.ongoing.length },
     { id: 'available', label: copy.tabAvailable, count: missions.available.length },
-    { id: 'history', label: `${copy.tabHistory} (${missions.history.length})` },
+    { id: 'history', label: missions.loading ? copy.tabHistory : `${copy.tabHistory} (${missions.history.length})` },
   ];
 
   return (
@@ -55,15 +56,21 @@ export const ProviderHomePage: React.FC = () => {
           firstName={user?.fullName?.split(' ')[0] || ''}
           isOnline={isOnline}
           canGoOnline={verified && !owes}
+          busy={switching}
           onToggle={toggleOnline}
           stats={{ done: missions.completedCount, rating: ratingAverage, ongoing: missions.ongoing.length }}
+          loading={missions.loading}
         />
 
         <WeekMoney />
 
         <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-8 lg:gap-10 items-start">
           <div className="min-w-0">
-            <div role="tablist" aria-label={copy.tabAvailable} className="flex flex-wrap gap-1.5 mb-5">
+            <div
+              role="tablist"
+              aria-label={tabs.find((tab) => tab.id === activeTab)?.label}
+              className="flex gap-1.5 mb-5 overflow-x-auto scrollbar-none"
+            >
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
@@ -73,7 +80,7 @@ export const ProviderHomePage: React.FC = () => {
                   aria-selected={activeTab === tab.id}
                   aria-controls="tab-panel"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`h-11 px-[18px] rounded-full border-[1.5px] font-semibold inline-flex items-center gap-2.5 transition-colors ${
+                  className={`shrink-0 whitespace-nowrap h-11 px-3 sm:px-[18px] rounded-full border-[1.5px] font-semibold inline-flex items-center gap-2.5 transition-colors ${
                     activeTab === tab.id
                       ? 'bg-slate-900 border-slate-900 text-white dark:bg-slate-100 dark:border-slate-100 dark:text-slate-950'
                       : 'border-light-border dark:border-dark-border bg-white dark:bg-dark-card hover:bg-light-tile dark:hover:bg-dark-surface'

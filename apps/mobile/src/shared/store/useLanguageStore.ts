@@ -24,10 +24,9 @@ function applyDirection(lang: Language): boolean {
 
   try {
     I18nManager.allowRTL(true);
-    if (I18nManager.isRTL !== rtl) {
-      I18nManager.forceRTL(rtl);
-      return true;
-    }
+    // Always set: the direction asked for applies at the next start, whatever is on screen now.
+    I18nManager.forceRTL(rtl);
+    return I18nManager.isRTL !== rtl;
   } catch (e) {
     logger.warn('Failed to apply layout direction:', e);
   }

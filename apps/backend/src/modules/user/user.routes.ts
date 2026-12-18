@@ -29,7 +29,7 @@ export async function userRoutes(app: FastifyInstance) {
           type: 'object',
           properties: {
             fullName: { type: 'string', minLength: 2, maxLength: 80 },
-            avatarUrl: { type: 'string' },
+            avatarUrl: { type: ['string', 'null'] },
             defaultAddress: { type: 'string' },
             defaultLat: { type: 'number' },
             defaultLng: { type: 'number' },

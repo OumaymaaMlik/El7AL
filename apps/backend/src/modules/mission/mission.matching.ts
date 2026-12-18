@@ -5,6 +5,7 @@ import { calculateDistanceKm } from '../../utils/geo.js';
 import { publish } from '../../events/domain-events.js';
 import { logger } from '../../utils/logger.js';
 import { isBlocked } from '../wallet/wallet.standing.js';
+import { TERMS_VERSION } from '../../config/business.js';
 
 export interface CreateMissionInput {
   clientId: string;
@@ -56,17 +57,25 @@ export async function findCandidateProviders(
       id: { in: nearbyProviderIds },
       isAvailable: true,
       user: { status: 'ACTIVE' },
+      // No offers before the artisan accepted the current fees.
+      termsVersion: TERMS_VERSION,
       categories: { some: { categoryId } },
       // Must NOT be actively engaged on an ongoing mission
       acceptedMissions: { none: { status: { in: ONGOING_STATUSES } } },
     },
     include: { user: true },
     orderBy: [{ ratingAverage: 'desc' }, { totalRatings: 'desc' }],
-    take: MAX_OFFER_RECIPIENTS,
   });
+  // Each artisan also sets how far they travel.
+  const inReach = found.filter(
+    (p) =>
+      p.currentLat != null &&
+      p.currentLng != null &&
+      calculateDistanceKm(lat, lng, p.currentLat, p.currentLng) <= p.radiusKm,
+  );
   // Nobody with an overdue commission (a debt due at the end of the week does not stop anyone yet).
-  const blocked = await Promise.all(found.map((p) => isBlocked(p)));
-  return found.filter((_, index) => !blocked[index]);
+  const blocked = await Promise.all(inReach.map((p) => isBlocked(p)));
+  return inReach.filter((_, index) => !blocked[index]).slice(0, MAX_OFFER_RECIPIENTS);
 }
 
 /** Artisans a client could send a request to, with their distance, for the "choose who to ask" screen. */

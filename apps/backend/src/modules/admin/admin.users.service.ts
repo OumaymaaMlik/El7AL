@@ -79,7 +79,18 @@ async function assertNotAdmin(userId: string) {
 
 export async function updateUserStatus(userId: string, status: AccountStatus) {
   await assertNotAdmin(userId);
-  const user = await db.user.update({ where: { id: userId }, data: { status } });
+  // "Unblock" asks for ACTIVE, but an artisan whose identity was never approved goes back to where they were.
+  let next = status;
+  if (status === AccountStatus.ACTIVE) {
+    const profile = await db.providerProfile.findUnique({
+      where: { userId },
+      select: { verifiedAt: true, verificationNote: true },
+    });
+    if (profile && !profile.verifiedAt) {
+      next = profile.verificationNote ? AccountStatus.REJECTED : AccountStatus.PENDING_VERIFICATION;
+    }
+  }
+  const user = await db.user.update({ where: { id: userId }, data: { status: next } });
   forgetAccountStatus(userId);
   if (status === AccountStatus.BLOCKED) {
     // A blocked person is cut off at once, including live connections.

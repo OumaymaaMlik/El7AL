@@ -9,14 +9,14 @@ export interface TabItem {
 
 /**
  * The phone navigation: a bar fixed to the bottom of the screen (the thumb's reach), hidden from
- * tablet width up where the header navigation takes over.
+ * desktop width up where the header navigation takes over.
  */
 export const MobileTabBar: React.FC<{ items: TabItem[]; label: string }> = ({ items, label }) => {
   const { pathname } = useLocation();
   return (
     <nav
       aria-label={label}
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="grid" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((item) => {

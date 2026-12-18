@@ -111,8 +111,8 @@ export const RatingStep: React.FC<RatingStepProps> = ({
         />
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-        <Button type="button" variant="outline" onClick={onSkip} disabled={loading}>
+      <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <Button type="button" variant="outline" onClick={onSkip} disabled={loading} className="w-full sm:w-auto">
           Ignorer
         </Button>
         <Button
@@ -120,7 +120,7 @@ export const RatingStep: React.FC<RatingStepProps> = ({
           variant="primary"
           isLoading={loading}
           leftIcon={<Send className="w-4 h-4" />}
-          className="font-extrabold px-6 uppercase"
+          className="font-extrabold px-6 uppercase w-full sm:w-auto"
         >
           Soumettre mon avis
         </Button>

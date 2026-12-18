@@ -49,9 +49,7 @@ export function groupByDay(list: AppNotification[], today: string, yesterday: st
       rows.push({ chat: false, item: n });
       continue;
     }
-    const existing = rows.find(
-      (r): r is Extract<Row, { chat: true }> => r.chat && (r.id === `chat-${n.missionId}` || r.name === n.senderName),
-    );
+    const existing = rows.find((r): r is Extract<Row, { chat: true }> => r.chat && r.id === `chat-${n.missionId}`);
     if (existing) {
       existing.ids.push(n.id);
       if (!n.read) existing.unread += 1;

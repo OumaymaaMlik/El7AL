@@ -105,6 +105,7 @@ export interface DelayAlertPayload {
 }
 
 export interface LocationStreamPayload {
+  missionId?: string;
   providerId: string;
   lat: number;
   lng: number;

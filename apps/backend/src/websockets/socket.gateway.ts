@@ -11,8 +11,14 @@ import { offerOpenMissionsTo, rememberDeclined } from '../modules/mission/missio
 
 let io: Server | null = null;
 
-// Track last known ETAs per mission to detect delay spikes
+/** Best arrival time seen per mission, to notice a real delay. */
 const missionEtaMap: Record<string, number> = {};
+/** Late readings in a row per mission: one wild GPS point must not raise an alert. */
+const lateReadings: Record<string, number> = {};
+/** Missions whose client was already told about a delay. */
+const delayNotified = new Set<string>();
+const DELAY_MINUTES = 10;
+const DELAY_READINGS = 3;
 /** Missions whose client was already told the artisan is close. */
 const nearNotified = new Set<string>();
 const NEAR_ETA_MINUTES = 3;
@@ -123,9 +129,12 @@ export function initSocketGateway(server: HttpServer, verifyToken: VerifyToken) 
             const distanceKm = calculateDistanceKm(lat, lng, mission.pickupLat, mission.pickupLng);
             const etaMinutes = calculateEtaMinutes(distanceKm);
 
-            // Detect delay spike (> 5 min increase from previous minimum ETA)
+            // A delay is told once, and only when several positions in a row say so.
             const prevEta = missionEtaMap[missionId];
-            if (prevEta !== undefined && etaMinutes >= prevEta + 5) {
+            const late = prevEta !== undefined && etaMinutes >= prevEta + DELAY_MINUTES;
+            lateReadings[missionId] = late ? (lateReadings[missionId] ?? 0) + 1 : 0;
+            if (lateReadings[missionId] >= DELAY_READINGS && !delayNotified.has(missionId)) {
+              delayNotified.add(missionId);
               io?.to(`mission_${missionId}`)
                 .to(`user_${mission.client.userId}`)
                 .emit('mission:delay_alert', {
@@ -155,7 +164,8 @@ export function initSocketGateway(server: HttpServer, verifyToken: VerifyToken) 
             }
 
             // Stream real-time location and ETA to room
-            io?.to(`mission_${missionId}`).emit('location:stream', {
+            io?.to(`mission_${missionId}`).to(`user_${mission.client.userId}`).emit('location:stream', {
+              missionId,
               providerId,
               lat,
               lng,

@@ -43,6 +43,8 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarHideOnKeyboard: true,
+        // Labels keep their size, so large system fonts do not cut them.
+        tabBarAllowFontScaling: false,
         // Switching tab is a quick crossfade, as in the prototype (250 ms).
         animation: 'fade',
         transitionSpec: { animation: 'timing', config: { duration: 250 } },

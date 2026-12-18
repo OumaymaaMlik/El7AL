@@ -4,6 +4,7 @@ import { Category } from './CategoryGrid';
 import { LiveDot } from '../ui/LiveDot';
 import { TradePicker } from './TradePicker';
 import { useTranslation } from '../../hooks/useTranslation';
+import { addressAt } from '../../services/geocoding';
 
 export type UrgencyLevel = 'EXPRESS' | 'PLANIFIE' | 'STANDARD';
 
@@ -15,15 +16,12 @@ interface RequestComposerProps {
   onLaunchRequest: (
     category: Category,
     address: string,
-    lat: number,
-    lng: number,
+    lat: number | undefined,
+    lng: number | undefined,
     urgency: UrgencyLevel,
     problemDesc: string,
   ) => void;
 }
-
-const DEFAULT_LAT = 36.8065;
-const DEFAULT_LNG = 10.1815;
 
 const fieldLabel = 'text-[13px] font-semibold text-slate-900 dark:text-slate-100';
 const box =
@@ -42,8 +40,8 @@ export const RequestComposer: React.FC<RequestComposerProps> = ({
   const [selectedCatId, setSelectedCatId] = useState<string>('');
   const [problemDescription, setProblemDescription] = useState('');
   const [addressText, setAddressText] = useState(defaultAddress);
-  const [lat, setLat] = useState(DEFAULT_LAT);
-  const [lng, setLng] = useState(DEFAULT_LNG);
+  // Known only after "GPS": a typed address is located in the next window.
+  const [point, setPoint] = useState<{ lat: number; lng: number } | null>(null);
   const [isLocating, setIsLocating] = useState(false);
   const [hasCategoryError, setHasCategoryError] = useState(false);
 
@@ -68,34 +66,10 @@ export const RequestComposer: React.FC<RequestComposerProps> = ({
       async (pos) => {
         const userLat = pos.coords.latitude;
         const userLng = pos.coords.longitude;
-        setLat(userLat);
-        setLng(userLng);
+        setPoint({ lat: userLat, lng: userLng });
 
-        try {
-          const response = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${userLat}&lon=${userLng}&zoom=18&addressdetails=1`,
-          );
-          const data = await response.json();
-
-          if (data && data.display_name) {
-            const addrParts = [];
-            if (data.address.road) addrParts.push(data.address.road);
-            if (data.address.suburb || data.address.neighbourhood)
-              addrParts.push(data.address.suburb || data.address.neighbourhood);
-            if (data.address.city || data.address.town || data.address.state)
-              addrParts.push(data.address.city || data.address.town || data.address.state);
-
-            setAddressText(
-              addrParts.length > 0 ? addrParts.join(', ') : data.display_name.split(',').slice(0, 3).join(','),
-            );
-          } else {
-            setAddressText(`${userLat.toFixed(4)}, ${userLng.toFixed(4)}`);
-          }
-        } catch {
-          setAddressText(`${userLat.toFixed(4)}, ${userLng.toFixed(4)}`);
-        } finally {
-          setIsLocating(false);
-        }
+        setAddressText((await addressAt(userLat, userLng)) ?? `${userLat.toFixed(4)}, ${userLng.toFixed(4)}`);
+        setIsLocating(false);
       },
       () => setIsLocating(false),
       { timeout: 10000, enableHighAccuracy: true },
@@ -108,7 +82,7 @@ export const RequestComposer: React.FC<RequestComposerProps> = ({
       setHasCategoryError(true);
       return;
     }
-    onLaunchRequest(activeCategory, addressText, lat, lng, 'EXPRESS', problemDescription);
+    onLaunchRequest(activeCategory, addressText, point?.lat, point?.lng, 'EXPRESS', problemDescription);
   };
 
   return (
@@ -145,7 +119,11 @@ export const RequestComposer: React.FC<RequestComposerProps> = ({
             type="text"
             autoComplete="off"
             value={addressText}
-            onChange={(e) => setAddressText(e.target.value)}
+            onChange={(e) => {
+              setAddressText(e.target.value);
+              // Another address than the one the GPS found: its position no longer applies.
+              setPoint(null);
+            }}
             placeholder="Tunis, Tunisie"
             className={inner}
           />

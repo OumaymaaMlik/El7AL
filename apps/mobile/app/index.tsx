@@ -3,9 +3,11 @@ import { View } from 'react-native';
 import { Redirect } from 'expo-router';
 import { useAuthStore } from '../src/features/auth/store/useAuthStore';
 import { useLoadingStore } from '../src/shared/store/useLoadingStore';
+import { translate } from '../src/shared/store/useLanguageStore';
 
 export default function Index() {
   const { token, isLoadingSession, loadSavedSession } = useAuthStore();
+  const isAdmin = useAuthStore((state) => state.user?.role === 'ADMIN');
   const showLoading = useLoadingStore((state) => state.showLoading);
   const hideLoading = useLoadingStore((state) => state.hideLoading);
 
@@ -15,7 +17,7 @@ export default function Index() {
 
   useEffect(() => {
     if (isLoadingSession) {
-      showLoading('Chargement', "Initialisation de l'application");
+      showLoading(translate('loadingShort'));
     } else {
       hideLoading();
     }
@@ -26,7 +28,7 @@ export default function Index() {
   }
 
   if (token) {
-    return <Redirect href="/(tabs)/home" />;
+    return <Redirect href={isAdmin ? '/dashboard_admin' : '/(tabs)/home'} />;
   }
 
   return <Redirect href="/(auth)/welcome" />;

@@ -76,8 +76,15 @@ export function SlideToAct({ label, onComplete, loading = false, disabled = fals
   const complete = useCallback(() => {
     if (done.current || inactiveRef.current) return;
     done.current = true;
-    Animated.timing(x, { toValue: travelRef.current, duration: 120, useNativeDriver: true }).start(() => onComplete());
-  }, [onComplete, x]);
+    Animated.timing(x, { toValue: travelRef.current, duration: 120, useNativeDriver: true }).start(() => {
+      onComplete();
+      // An action that runs shows its own spinner (and resets when it ends); one that opens a window must not leave
+      // the knob stuck at the end behind it.
+      setTimeout(() => {
+        if (!inactiveRef.current) reset();
+      }, 700);
+    });
+  }, [onComplete, x, reset]);
 
   const pan = useMemo(
     () =>

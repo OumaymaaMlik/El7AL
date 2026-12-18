@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { requestMission, acceptMission, cancelMission, relaunchMission } from './mission.service.js';
+import { requestMission, acceptMission, relaunchMission } from './mission.service.js';
+import { cancelMission } from './mission.cancel.js';
 import { getCandidateProviders } from './mission.matching.js';
 import { getMissionHistory, getMissionTotals, getMissionForUser } from './mission.queries.js';
 import { dualConfirmMission } from './mission.progress.js';
@@ -161,7 +162,7 @@ export async function missionRoutes(app: FastifyInstance) {
         body: {
           type: 'object',
           required: ['reason'],
-          properties: { reason: { type: 'string', examples: ['Client no longer available'] } },
+          properties: { reason: { type: 'string', maxLength: 800, examples: ['Client no longer available'] } },
         },
       },
       onRequest: [authenticate],

@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
+import type { Prisma } from '@prisma/client';
 import { db } from '../../config/db.js';
 import { forgetChosen, rememberChosen } from './mission.lateOffers.js';
-import { acquireMissionLock } from '../../services/redis.service.js';
-import { scheduleMissionTimeout } from '../../queues/mission.queue.js';
+import { acquireMissionLock, withLock } from '../../services/redis.service.js';
+import { scheduleMissionTimeout, scheduleSearchWidening } from '../../queues/mission.queue.js';
+import { FIRST_RADIUS_KM } from './mission.radius.js';
 import { MissionStatus } from '@el7al/shared';
-import { COMMISSION_DUE_MESSAGE, COMMISSION_FEE_TND } from '../../config/business.js';
+import { COMMISSION_DUE_MESSAGE, COMMISSION_FEE_TND, TERMS_VERSION } from '../../config/business.js';
 import { isBlocked } from '../wallet/wallet.standing.js';
 import { publish } from '../../events/domain-events.js';
 import {
@@ -16,15 +18,24 @@ import {
 import { logger } from '../../utils/logger.js';
 
 /** An offer nobody accepts is closed after a minute (the queue worker cancels it and tells the client). */
-async function scheduleOfferExpiry(missionId: string) {
+async function scheduleOfferExpiry(missionId: string, widening: boolean) {
   try {
     await scheduleMissionTimeout(missionId, 60000);
+    if (widening) await scheduleSearchWidening(missionId);
   } catch (e) {
     logger.warn({ err: e }, 'Could not schedule the offer expiry');
   }
 }
 
-export async function requestMission(input: CreateMissionInput) {
+const ALREADY_SEARCHING = 'Vous avez déjà une recherche en cours ou une mission active.';
+const OFFER_GONE = "Cette offre n'est plus disponible.";
+
+/** One request at a time per client, so a double tap cannot open two searches. */
+export function requestMission(input: CreateMissionInput) {
+  return withLock(`request:${input.clientId}`, ALREADY_SEARCHING, () => createMission(input));
+}
+
+async function createMission(input: CreateMissionInput) {
   const clientProfile = await db.clientProfile.findUnique({
     where: { userId: input.clientId },
     include: { user: true },
@@ -45,7 +56,7 @@ export async function requestMission(input: CreateMissionInput) {
   });
 
   if (activeMission) {
-    throw new Error('Vous avez déjà une recherche en cours ou une mission active.');
+    throw new Error(ALREADY_SEARCHING);
   }
 
   // Saved before the mission exists, so that nobody else can be offered it in between.
@@ -78,12 +89,13 @@ export async function requestMission(input: CreateMissionInput) {
     input.categoryId,
     input.pickupLat,
     input.pickupLng,
-    input.radiusKm || 25,
+    // Artisans picked by the client are asked at once; an open search starts close and widens.
+    input.selectedProviderIds?.length ? 25 : FIRST_RADIUS_KM,
     input.selectedProviderIds,
   );
   await broadcastOffer(mission, clientProfile, candidateProviders);
 
-  await scheduleOfferExpiry(mission.id);
+  await scheduleOfferExpiry(mission.id, !input.selectedProviderIds?.length);
 
   return {
     mission,
@@ -131,10 +143,10 @@ export async function relaunchMission(missionId: string, clientId: string) {
     updatedMission.categoryId,
     updatedMission.pickupLat,
     updatedMission.pickupLng,
-    25,
+    FIRST_RADIUS_KM,
   );
   await broadcastOffer(updatedMission, updatedMission.client, candidates);
-  await scheduleOfferExpiry(updatedMission.id);
+  await scheduleOfferExpiry(updatedMission.id, true);
 
   return updatedMission;
 }
@@ -153,7 +165,23 @@ export async function acceptMission(missionId: string, providerUserId: string) {
     throw new Error('Votre compte doit être vérifié par El 7al avant de recevoir des demandes.');
   }
 
+  if (providerProfile.termsVersion !== TERMS_VERSION) {
+    throw new Error("Acceptez les frais d'El 7al avant de prendre une demande.");
+  }
+
   if (await isBlocked(providerProfile)) throw new Error(COMMISSION_DUE_MESSAGE);
+
+  // One accept at a time per artisan: two different offers cannot both be taken.
+  return withLock(`accept:${providerProfile.id}`, OFFER_GONE, () => assignMission(missionId, providerProfile));
+}
+
+type AcceptingProvider = Prisma.ProviderProfileGetPayload<{ include: { user: true } }>;
+
+async function assignMission(missionId: string, providerProfile: AcceptingProvider) {
+  const busy = await db.mission.count({
+    where: { providerId: providerProfile.id, status: { in: ONGOING_STATUSES } },
+  });
+  if (busy > 0) throw new Error('Terminez votre intervention en cours avant d’en accepter une autre.');
 
   // 1. Acquire Redis Atomic Lock (Redlock algorithm) to guarantee first-to-accept pairing
   const lockAcquired = await acquireMissionLock(missionId, providerProfile.id);
@@ -161,23 +189,15 @@ export async function acceptMission(missionId: string, providerUserId: string) {
     throw new Error('Mission déjà acceptée par un autre prestataire.');
   }
 
-  // 2. Verify mission is still broadcasted in DB
-  const mission = await db.mission.findUnique({
-    where: { id: missionId },
+  // 2-3. Assign it only if it is still searching, checked in the update itself: a cancellation or the expiry that
+  // happened meanwhile wins.
+  const taken = await db.mission.updateMany({
+    where: { id: missionId, providerId: null, status: { in: [MissionStatus.CREATED, MissionStatus.BROADCASTED] } },
+    data: { providerId: providerProfile.id, status: MissionStatus.ACCEPTED, startedAt: new Date() },
   });
-
-  if (!mission || (mission.status !== MissionStatus.CREATED && mission.status !== MissionStatus.BROADCASTED)) {
-    throw new Error("Cette offre n'est plus disponible.");
-  }
-
-  // 3. Assign mission to provider
-  const updatedMission = await db.mission.update({
+  if (taken.count === 0) throw new Error(OFFER_GONE);
+  const updatedMission = await db.mission.findUniqueOrThrow({
     where: { id: missionId },
-    data: {
-      providerId: providerProfile.id,
-      status: MissionStatus.ACCEPTED,
-      startedAt: new Date(),
-    },
     include: {
       client: { include: { user: true } },
       provider: { include: { user: true } },
@@ -198,58 +218,6 @@ export async function acceptMission(missionId: string, providerUserId: string) {
       avatarUrl: providerProfile.user.avatarUrl,
       ratingAverage: providerProfile.ratingAverage,
     },
-  });
-
-  return updatedMission;
-}
-
-export async function cancelMission(missionId: string, userId: string, reason: string) {
-  const mission = await db.mission.findUnique({
-    where: { id: missionId },
-    include: {
-      provider: { include: { user: true } },
-      client: { include: { user: true } },
-    },
-  });
-
-  if (!mission) {
-    throw new Error('Mission not found');
-  }
-
-  const isClient = mission.client?.userId === userId;
-  const isProvider = mission.provider?.userId === userId;
-  if (!isClient && !isProvider) {
-    throw new Error('Only a participant of this mission can cancel it.');
-  }
-  if (mission.status === MissionStatus.CANCELLED) return mission;
-  if (mission.status === MissionStatus.COMPLETED) {
-    throw new Error('Cette mission est déjà terminée.');
-  }
-
-  const wasAccepted = (ONGOING_STATUSES as MissionStatus[]).includes(mission.status as MissionStatus);
-
-  const updatedMission = await db.mission.update({
-    where: { id: missionId },
-    data: {
-      status: MissionStatus.CANCELLED,
-      cancellationReason: reason,
-      cancelledByRole: isClient ? 'CLIENT' : 'PROVIDER',
-    },
-    include: {
-      provider: { include: { user: true } },
-      client: { include: { user: true } },
-    },
-  });
-
-  await publish('mission.cancelled', {
-    mission: {
-      id: missionId,
-      clientUserId: updatedMission.client?.user?.id,
-      providerUserId: updatedMission.provider?.user?.id,
-    },
-    reason,
-    wasAccepted,
-    cancelledBy: isClient ? 'CLIENT' : 'PROVIDER',
   });
 
   return updatedMission;

@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, X } from 'lucide-react';
@@ -65,7 +66,7 @@ export const NotificationCenter: React.FC<{ onClose: () => void }> = ({ onClose:
     }
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[10000] flex items-end md:items-stretch md:justify-end">
       <div
         className={`absolute inset-0 bg-slate-950/55 transition-opacity duration-300 ease-out ${shown ? 'opacity-100' : 'opacity-0'}`}
@@ -177,7 +178,8 @@ export const NotificationCenter: React.FC<{ onClose: () => void }> = ({ onClose:
           )}
         </div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 };
 

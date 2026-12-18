@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { MapPin, MessageSquare, Wrench, ShieldCheck, RotateCw } from 'lucide-react';
 import { Button } from '../ui/Button';
-import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { CancelMissionModal } from '../ui/CancelMissionModal';
 import { api, apiErrorMessage } from '../../services/api';
 import { isSearching } from '../../lib/mission';
 import { useNotificationStore } from '../../store/useNotificationStore';
@@ -24,7 +24,6 @@ export const MissionDetailsCard: React.FC<MissionDetailsCardProps> = ({
   onRefresh,
 }) => {
   const [isRelaunching, setIsRelaunching] = useState(false);
-  const [isCancelling, setIsCancelling] = useState(false);
   const { addNotification } = useNotificationStore();
 
   const isPending = isSearching(status);
@@ -54,34 +53,8 @@ export const MissionDetailsCard: React.FC<MissionDetailsCardProps> = ({
 
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-  const handleCancel = async () => {
-    setIsConfirmOpen(false);
-    try {
-      setIsCancelling(true);
-      const res = await api.post(`/missions/${missionId}/cancel`, {
-        reason: 'Annulé par le client depuis le suivi',
-      });
-      if (res.data.success) {
-        addNotification({
-          title: 'Intervention Annulée',
-          message: 'Votre demande a été annulée avec succès.',
-          type: 'info',
-        });
-        onRefresh();
-      }
-    } catch (err) {
-      addNotification({
-        title: 'Erreur Annulation',
-        message: apiErrorMessage(err, "Impossible d'annuler l'intervention."),
-        type: 'danger',
-      });
-    } finally {
-      setIsCancelling(false);
-    }
-  };
-
   return (
-    <div className="w-full bg-white dark:bg-slate-900 rounded-tile border border-slate-200/80 dark:border-slate-800 p-6 space-y-5">
+    <div className="w-full bg-white dark:bg-dark-card rounded-tile border border-slate-200/80 dark:border-slate-800 p-6 space-y-5">
       <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Détails du dépannage</h3>
 
       <div className="space-y-4 text-xs">
@@ -138,7 +111,7 @@ export const MissionDetailsCard: React.FC<MissionDetailsCardProps> = ({
           <ShieldCheck className="w-4 h-4 text-brand-500 dark:text-brand-accent flex-shrink-0" />
           <span>
             {isPending
-              ? 'Envoyée en simultané. Expire automatiquement après 5 min.'
+              ? 'Envoyée en simultané. Expire automatiquement après 1 min.'
               : "Position de l'artisan mise à jour en direct."}
           </span>
         </div>
@@ -163,24 +136,18 @@ export const MissionDetailsCard: React.FC<MissionDetailsCardProps> = ({
             <button
               type="button"
               onClick={() => setIsConfirmOpen(true)}
-              disabled={isCancelling}
               className="text-xs font-bold text-rose-600 hover:text-rose-700 dark:text-rose-400 underline underline-offset-4 transition-colors"
             >
-              {isCancelling ? 'Annulation en cours...' : 'Annuler la demande'}
+              {isPending ? 'Annuler la demande' : "Annuler l'intervention"}
             </button>
           </div>
         )}
       </div>
-      <ConfirmDialog
-        isOpen={isConfirmOpen}
-        title="Annuler la demande ?"
-        message="Voulez-vous vraiment annuler cette demande de dépannage ? Cette action est définitive."
-        confirmLabel="Oui, annuler"
-        cancelLabel="Non, la garder"
-        tone="danger"
-        isLoading={isCancelling}
-        onConfirm={handleCancel}
+      <CancelMissionModal
+        missionId={isConfirmOpen ? missionId : null}
+        needsReason={!isPending}
         onClose={() => setIsConfirmOpen(false)}
+        onCancelled={onRefresh}
       />
     </div>
   );

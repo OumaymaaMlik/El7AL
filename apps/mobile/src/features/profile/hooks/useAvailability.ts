@@ -1,3 +1,4 @@
+import { useOneAtATime } from '../../../shared/utils/useOneAtATime';
 import { useAuthStore } from '../../auth';
 import { getCurrentCoords } from '../../map/services/location';
 import { useTranslation } from '../../../shared/store/useLanguageStore';
@@ -17,7 +18,11 @@ export function useAvailability() {
   const accountStatus = useAuthStore((state) => state.user?.status);
   const setProviderAvailable = useAuthStore((state) => state.setProviderAvailable);
 
-  const toggle = async (value: boolean) => {
+  const change = async (value: boolean) => {
+    if (value && accountStatus === 'SUSPENDED_LOW_BALANCE') {
+      flashToast({ title: t('pausedAccountTitle'), message: t('pausedAccountSub'), tone: 'error' });
+      return;
+    }
     if (value && accountStatus !== 'ACTIVE') {
       setProviderAvailable(false);
       flashToast({ title: t('approvalPendingTitle'), message: t('needApprovalToGoOnline'), tone: 'error' });
@@ -59,5 +64,8 @@ export function useAvailability() {
     }
   };
 
-  return { isAvailable, toggle };
+  // Finding the position takes a moment: a second tap meanwhile is ignored.
+  const { run: toggle, busy } = useOneAtATime(change);
+
+  return { isAvailable, toggle, busy };
 }

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, NativeScrollEvent, NativeSyntheticEvent, View, StyleSheet, Pressable } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -52,6 +52,11 @@ export function RegisterScreen() {
   const settle = (y: number) => {
     if (y > 4 && y < range - 4) scroller.current?.scrollToPosition(0, dir.current > 0 ? range : 0, true);
   };
+
+  // Typing: fold the header away at once, so the form gets the room above the keyboard.
+  useEffect(() => {
+    if (typing && lastY.current < range - 4) scroller.current?.scrollToPosition(0, range, true);
+  }, [typing, range]);
 
   const goBack = () => {
     if (!form.goBackStep()) form.exit();

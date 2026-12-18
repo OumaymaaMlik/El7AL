@@ -28,7 +28,12 @@ export const ClientTrackingPage: React.FC = () => {
     if ((m.status === 'DUAL_CONFIRM' || m.status === 'COMPLETED') && !m.review) setIsReviewOpen(true);
   }, []);
 
-  const { mission, loading, error, reload } = useMission(searchParams.get('id'), isActive, openReviewWhenFinished);
+  const { mission, loading, error, reload } = useMission(
+    searchParams.get('id'),
+    isActive,
+    openReviewWhenFinished,
+    true,
+  );
   const trip = useLocationStream(Boolean(mission));
 
   const goHome = () => navigate('/client/home');
@@ -88,7 +93,7 @@ export const ClientTrackingPage: React.FC = () => {
             onClick={() => void reload()}
             leftIcon={<RotateCw className="w-3.5 h-3.5" />}
           >
-            {t.search}
+            Actualiser
           </Button>
         </div>
 
@@ -120,8 +125,7 @@ export const ClientTrackingPage: React.FC = () => {
               categoryName={mission.category?.name}
               providerFirstName={providerFirstName}
               etaMinutes={trip.etaMinutes}
-              radiusKm={mission.radiusKm || 25}
-              createdAt={mission.createdAt}
+              createdAt={mission.updatedAt ?? mission.createdAt}
             />
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -130,8 +134,8 @@ export const ClientTrackingPage: React.FC = () => {
                   clientLat={mission.pickupLat ?? null}
                   clientLng={mission.pickupLng ?? null}
                   addressText={mission.addressText}
-                  providerLat={trip.lat}
-                  providerLng={trip.lng}
+                  providerLat={trip.lat ?? mission.provider?.currentLat ?? null}
+                  providerLng={trip.lng ?? mission.provider?.currentLng ?? null}
                   providerName={providerFirstName}
                   etaMinutes={trip.etaMinutes}
                   distanceKm={trip.distanceKm}
@@ -144,15 +148,18 @@ export const ClientTrackingPage: React.FC = () => {
                   <ProviderCard
                     provider={mission.provider}
                     categoryName={mission.category?.name}
-                    onOpenChat={() => undefined}
+                    onOpenChat={() => document.getElementById('client-chat-input')?.focus()}
                     unreadCount={0}
                   />
                 )}
-                <ClientInlineChatCard
-                  missionId={mission.id}
-                  providerFirstName={providerFirstName || 'Technicien'}
-                  initialMessages={mission.messages}
-                />
+                {/* No one to write to while the search is still running. */}
+                {mission.provider && (
+                  <ClientInlineChatCard
+                    missionId={mission.id}
+                    providerFirstName={providerFirstName || 'Technicien'}
+                    initialMessages={mission.messages}
+                  />
+                )}
                 <MissionDetailsCard
                   missionId={mission.id}
                   categoryName={mission.category?.name}
@@ -168,10 +175,7 @@ export const ClientTrackingPage: React.FC = () => {
             {isReviewOpen && (
               <ClientReviewModal
                 isOpen={isReviewOpen}
-                onClose={() => {
-                  setIsReviewOpen(false);
-                  goHome();
-                }}
+                onClose={() => setIsReviewOpen(false)}
                 missionId={mission.id}
                 providerName={mission.provider?.user.fullName}
                 isAlreadyCompleted={mission.status === 'COMPLETED'}

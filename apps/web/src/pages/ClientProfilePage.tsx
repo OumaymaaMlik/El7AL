@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useProfileCopy } from '../lib/profileCopy';
 import { User, Phone, Mail, Upload } from 'lucide-react';
 import { ClientLayout } from '../layouts/ClientLayout';
 import { StatusMessage } from '../components/ui/StatusMessage';
@@ -14,6 +15,7 @@ import { api, apiErrorMessage } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 
 export const ClientProfilePage: React.FC = () => {
+  const p9 = useProfileCopy();
   const { user, setAuth, logout } = useAuthStore();
   const navigate = useNavigate();
 
@@ -85,6 +87,10 @@ export const ClientProfilePage: React.FC = () => {
       if (res.data.success) {
         const uploadedUrl = res.data.url || res.data.data?.url;
         setAvatarUrl(uploadedUrl);
+        // Saved at once: the message must not promise a photo that "Save" has not sent yet.
+        await api.put('/users/profile', { avatarUrl: uploadedUrl });
+        const { user: signedIn, token, setAuth: remember } = useAuthStore.getState();
+        if (signedIn) remember({ ...signedIn, avatarUrl: uploadedUrl }, token || '');
         setSuccessMsg('Photo de profil mise à jour avec succès.');
       }
     } catch (err) {
@@ -105,7 +111,7 @@ export const ClientProfilePage: React.FC = () => {
         fullName,
         defaultAddress,
         ...(addressCoords ? { defaultLat: addressCoords.lat, defaultLng: addressCoords.lng } : {}),
-        avatarUrl,
+        avatarUrl: avatarUrl || null,
       });
 
       if (res.data.success && user) {
@@ -116,7 +122,8 @@ export const ClientProfilePage: React.FC = () => {
             ...user,
             fullName: updatedUser.fullName,
             email: updatedUser.email,
-            avatarUrl: updatedUser.avatarUrl,
+            avatarUrl: updatedUser.avatarUrl ?? undefined,
+            defaultAddress,
           },
           token,
         );
@@ -136,10 +143,8 @@ export const ClientProfilePage: React.FC = () => {
         {/* Page Title */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">Mon Profil Client</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Gérez vos informations personnelles, coordonnées et votre adresse d'intervention
-            </p>
+            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">{p9.clientTitle}</h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{p9.clientSub}</p>
           </div>
         </div>
 
@@ -165,7 +170,7 @@ export const ClientProfilePage: React.FC = () => {
                 <input
                   type="file"
                   accept="image/*"
-                  aria-label="Changer la photo de profil"
+                  aria-label={p9.changePhoto}
                   disabled={isUploading}
                   onChange={handleAvatarUpload}
                   className="hidden"
@@ -177,7 +182,7 @@ export const ClientProfilePage: React.FC = () => {
               <h3 className="text-xl font-bold text-slate-900 dark:text-white">{fullName || user?.fullName}</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">{phoneNumber || user?.phoneNumber}</p>
               <span className="inline-block mt-1 text-xs font-semibold text-brand-500 dark:text-brand-accent bg-brand-500/10 px-2.5 py-0.5 rounded-full">
-                Client El 7al
+                {p9.clientBadge}
               </span>
             </div>
           </div>
@@ -186,7 +191,7 @@ export const ClientProfilePage: React.FC = () => {
           <form onSubmit={handleSaveProfile} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Input
-                label="Nom et Prénom"
+                label={p9.fullName}
                 icon={<User className="w-4 h-4" />}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -194,7 +199,8 @@ export const ClientProfilePage: React.FC = () => {
               />
 
               <Input
-                label="Numéro de Téléphone"
+                label={p9.phone}
+                dir="ltr"
                 icon={<Phone className="w-4 h-4" />}
                 value={phoneNumber}
                 readOnly
@@ -205,7 +211,7 @@ export const ClientProfilePage: React.FC = () => {
             <div className="flex items-end gap-3">
               <div className="flex-1">
                 <Input
-                  label="Adresse E-mail"
+                  label={p9.email}
                   type="email"
                   icon={<Mail className="w-4 h-4" />}
                   value={email}
@@ -214,16 +220,13 @@ export const ClientProfilePage: React.FC = () => {
                 />
               </div>
               <Button type="button" variant="outline" onClick={() => setChangingEmail(true)}>
-                Modifier
+                {p9.edit}
               </Button>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              L&apos;e-mail se change avec un code envoyé à la nouvelle adresse. Pour changer de numéro de téléphone,
-              contactez le support El 7al.
-            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{p9.emailNote}</p>
 
             <AddressField
-              label="Adresse d'Intervention par Défaut (Lieu)"
+              label={p9.defaultAddress}
               value={defaultAddress}
               onChange={setDefaultAddress}
               lat={addressCoords?.lat}

@@ -1,9 +1,10 @@
 import React from 'react';
-import { NativeScrollEvent, NativeSyntheticEvent, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeStore } from '../../../shared/store/useThemeStore';
 import { gutter } from '../../../shared/theme/tokens';
+import { useKeyboardScroll } from '../hooks/useKeyboardScroll';
 
 interface AuthLayoutProps {
   /** The green header (`AuthHeader`). */
@@ -36,22 +37,31 @@ export function AuthLayout({
   const colors = useThemeStore((state) => state.colors);
   const insets = useSafeAreaInsets();
   const overlay = overlayHeight !== undefined;
+  const { keyboardUp, setRef } = useKeyboardScroll(Boolean(footer), scrollRef);
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    // The page ends above the keyboard so the footer button stays visible. Android draws edge to edge (the system no longer
+    // resizes the window), so this is needed there as well as on iPhone.
+    <KeyboardAvoidingView
+      behavior="padding"
+      enabled={Boolean(footer)}
+      style={[styles.container, { backgroundColor: colors.background }]}
+    >
       {!overlay && header}
       <KeyboardAwareScrollView
-        ref={scrollRef}
+        ref={setRef}
+        enableAutomaticScroll={!footer}
         style={styles.flex}
-        contentContainerStyle={[
+        // Flattened: on Android the keyboard library replaces the bottom padding of a style list with 0.
+        contentContainerStyle={StyleSheet.flatten([
           styles.content,
           {
             paddingTop: overlay ? overlayHeight + 24 : 26,
             paddingBottom: footer ? 24 : Math.max(insets.bottom, 16) + 28,
           },
-        ]}
+        ])}
         showsVerticalScrollIndicator={false}
         enableOnAndroid
-        extraScrollHeight={100}
+        extraScrollHeight={footer ? 40 : 170}
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={16}
         onScroll={onScroll}
@@ -64,13 +74,16 @@ export function AuthLayout({
       </KeyboardAwareScrollView>
       {footer && (
         <View
-          style={[styles.footer, { borderTopColor: colors.border, paddingBottom: Math.max(insets.bottom, 16) + 18 }]}
+          style={[
+            styles.footer,
+            { borderTopColor: colors.border, paddingBottom: keyboardUp ? 10 : Math.max(insets.bottom, 16) + 18 },
+          ]}
         >
           {footer}
         </View>
       )}
       {overlay && header}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

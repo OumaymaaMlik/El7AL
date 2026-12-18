@@ -52,7 +52,10 @@ export function ChatThread({ missionId, partnerName, partnerAvatar, bottomInset 
           thread.messages.map((msg, idx) => {
             const mine = msg.senderId === thread.userId;
             return (
-              <FadeUp key={msg.id || idx} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '100%' }}>
+              <FadeUp
+                key={msg.localKey || msg.id || idx}
+                style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '100%' }}
+              >
                 <MessageBubble message={msg} isMine={mine} />
               </FadeUp>
             );

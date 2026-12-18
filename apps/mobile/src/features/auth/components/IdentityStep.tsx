@@ -87,8 +87,8 @@ export function IdentityStep({ form }: { form: RegisterWizard }) {
         autoComplete="new-password"
         textContentType="newPassword"
         label={t('password')}
-        placeholder="••••••••"
         secureTextEntry
+        placeholder="••••••••"
         value={form.password}
         onChangeText={(text) => {
           form.setPassword(text);

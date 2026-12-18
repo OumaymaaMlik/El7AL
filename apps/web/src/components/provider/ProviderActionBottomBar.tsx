@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Check, Navigation, MapPin, Play, CheckCircle2 } from 'lucide-react';
+import { Check, Navigation, MapPin, Play, CheckCircle2 } from 'lucide-react';
 
 export type SubStep =
   'START_TRAJET' | 'EN_ROUTE' | 'NEARBY' | 'ON_SITE' | 'IN_PROGRESS' | 'WAITING_CLIENT' | 'COMPLETED';
@@ -25,7 +25,9 @@ export const ProviderActionBottomBar: React.FC<ProviderActionBottomBarProps> = (
           <CheckCircle2 className="w-6 h-6 text-brand-accent" />
           <div>
             <h4 className="text-sm font-extrabold text-white">Demande clôturée</h4>
-            <p className="text-xs text-slate-300">Intervention terminée avec succès. Commission de 30 TND prélevée.</p>
+            <p className="text-xs text-slate-300">
+              Intervention terminée avec succès. Commission de 30 TND ajoutée à votre compte.
+            </p>
           </div>
         </div>
       </div>
@@ -94,7 +96,7 @@ export const ProviderActionBottomBar: React.FC<ProviderActionBottomBarProps> = (
       {/* Left Description Text */}
       <div className="space-y-1">
         <h4 className="text-sm font-extrabold text-white flex items-center gap-2">
-          <span>Action requise : {config.label}</span>
+          <span>Action requise</span>
         </h4>
         <p className="text-xs text-slate-300">{config.subtext}</p>
       </div>
@@ -108,7 +110,6 @@ export const ProviderActionBottomBar: React.FC<ProviderActionBottomBarProps> = (
       >
         {config.icon}
         <span>{isLoading ? 'Mise à jour...' : config.label}</span>
-        <ArrowRight className="rtl:-scale-x-100 w-4 h-4 stroke-[3]" />
       </button>
     </div>
   );

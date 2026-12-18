@@ -80,7 +80,7 @@ async function announce(
   });
 }
 
-export async function startRouteMission(missionId: string, providerUserId: string) {
+export async function startRouteMission(missionId: string, providerUserId: string, position: Position = {}) {
   const { mission, changed } = await advance(
     missionId,
     providerUserId,
@@ -93,7 +93,8 @@ export async function startRouteMission(missionId: string, providerUserId: strin
   // The ETA comes from the artisan's last known position; without one we do not invent a figure.
   let distanceKm: number | undefined;
   let etaMinutes: number | undefined;
-  const { currentLat, currentLng } = mission.provider!;
+  const currentLat = position.lat ?? mission.provider!.currentLat;
+  const currentLng = position.lng ?? mission.provider!.currentLng;
   if (currentLat != null && currentLng != null) {
     distanceKm = calculateDistanceKm(currentLat, currentLng, mission.pickupLat, mission.pickupLng);
     etaMinutes = calculateEtaMinutes(distanceKm);

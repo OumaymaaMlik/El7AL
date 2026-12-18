@@ -16,9 +16,11 @@ interface Props {
   form: EditProfileForm;
   isClient: boolean;
   displayName?: string | null;
+  /** The windows opened from this one (password, map, e-mail code). */
+  children?: React.ReactNode;
 }
 
-export function EditProfileSheet({ form, isClient, displayName }: Props) {
+export function EditProfileSheet({ form, isClient, displayName, children }: Props) {
   const colors = useThemeStore((state) => state.colors);
   const { t } = useTranslation();
 
@@ -75,19 +77,13 @@ export function EditProfileSheet({ form, isClient, displayName }: Props) {
           autoCapitalize="none"
           icon={<Mail size={18} color={colors.textMuted} />}
         />
-        <Pressable accessibilityRole="button" onPress={() => form.setPasswordOpen(true)}>
-          <View pointerEvents="none">
-            <Input
-              label={t('password') || 'Mot de passe'}
-              placeholder="••••••••"
-              value="********"
-              onChangeText={() => {}}
-              secureTextEntry
-              icon={<ShieldCheck size={18} color={colors.textMuted} />}
-              editable={false}
-            />
-          </View>
-        </Pressable>
+        <Button
+          title={t('changePasswordTitle')}
+          variant="outline"
+          onPress={() => form.setPasswordOpen(true)}
+          iconPosition="left"
+          icon={<ShieldCheck size={16} color={colors.accentText} />}
+        />
 
         <View style={{ gap: space.md }}>
           <Input
@@ -158,6 +154,7 @@ export function EditProfileSheet({ form, isClient, displayName }: Props) {
 
         <Button title={t('save')} onPress={form.save} loading={form.saving} />
       </View>
+      {children}
     </BottomSheet>
   );
 }
@@ -165,13 +162,13 @@ export function EditProfileSheet({ form, isClient, displayName }: Props) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   form: { gap: space.lg },
-  radii: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  radii: { flexDirection: 'row', gap: 6 },
   radiusChip: {
     minHeight: 44,
-    minWidth: 64,
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 2,
     borderRadius: radius.sm,
     borderWidth: 1,
   },

@@ -21,7 +21,13 @@ let renewing: Promise<string | null> | null = null;
 function renewToken(): Promise<string | null> {
   renewing ??= (async () => {
     const { refreshToken, setTokens, logout } = useAuthStore.getState();
-    const tokens = refreshToken ? await requestNewTokens(refreshToken) : null;
+    let tokens = null;
+    try {
+      tokens = refreshToken ? await requestNewTokens(refreshToken) : null;
+    } catch {
+      // Weak or no connection: stay signed in, the next request tries again.
+      return null;
+    }
     if (!tokens) {
       logout();
       return null;

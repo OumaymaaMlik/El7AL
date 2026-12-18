@@ -10,6 +10,8 @@ interface ProviderCardProps {
       avatarUrl?: string;
     };
     bio?: string;
+    ratingAverage?: number;
+    totalRatings?: number;
     categories?: Array<{ category: { name: string } }>;
   };
   categoryName?: string;
@@ -37,7 +39,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
   const displayName = formatShortName(fullName);
 
   return (
-    <div className="w-full bg-white dark:bg-slate-900 rounded-tile border border-slate-200/80 dark:border-slate-800 p-6 space-y-4">
+    <div className="w-full bg-white dark:bg-dark-card rounded-tile border border-slate-200/80 dark:border-slate-800 p-6 space-y-4">
       <div className="flex items-center gap-4">
         {/* Avatar */}
         <div className="w-14 h-14 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border-2 border-brand-500 text-brand-500 dark:text-brand-accent flex items-center justify-center font-black text-xl overflow-hidden flex-shrink-0">
@@ -54,11 +56,15 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
           </h3>
           <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5 flex-wrap">
             <span>{categoryName}</span>
-            <span>•</span>
-            <span className="flex items-center gap-0.5 text-amber-500 font-bold">
-              <Star className="w-3.5 h-3.5 fill-current" />
-              4.9
-            </span>
+            {Boolean(provider.totalRatings) && (
+              <>
+                <span>•</span>
+                <span className="flex items-center gap-0.5 text-amber-500 font-bold">
+                  <Star className="w-3.5 h-3.5 fill-current" />
+                  {Number(provider.ratingAverage).toFixed(1)}
+                </span>
+              </>
+            )}
             <span>•</span>
             <span className="text-brand-500 dark:text-brand-accent font-bold flex items-center gap-0.5">
               <ShieldCheck className="w-3.5 h-3.5" />

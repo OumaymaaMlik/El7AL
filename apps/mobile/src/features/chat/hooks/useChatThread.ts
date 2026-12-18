@@ -7,7 +7,8 @@ import { fetchMission, type ChatMessage } from '../../missions';
 import { useChatStore } from '../store/useChatStore';
 
 /** A message plus the local "sending" marker used before the server echoes it back. */
-export type ThreadMessage = ChatMessage & { pending?: boolean };
+/** `localKey`: the id the bubble first had on this phone, kept so it does not appear twice. */
+export type ThreadMessage = ChatMessage & { pending?: boolean; localKey?: string };
 
 interface Partner {
   name?: string | null;
@@ -85,7 +86,8 @@ export function useChatThread(missionId: string, partnerName?: string, partnerAv
           (m) => m.pending && m.senderId === msg.senderId && m.content === msg.content,
         );
         const next = pendingIndex >= 0 ? prev.filter((_, i) => i !== pendingIndex) : prev;
-        return [...next, msg];
+        const sent = pendingIndex >= 0 ? prev[pendingIndex] : null;
+        return [...next, sent ? { ...msg, localKey: sent.id } : msg];
       });
       scrollToEnd(true);
 

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { BottomSheet } from '../../../shared/ui/BottomSheet';
+import { Input } from '../../../shared/ui/Input';
+import { useMissionStore } from '../store/useMissionStore';
 import { Button } from '../../../shared/ui/Button';
 import { Txt } from '../../../shared/ui/Txt';
 import { useThemeStore } from '../../../shared/store/useThemeStore';
@@ -26,6 +28,20 @@ export function CancelMissionDialog({ visible, cancelling, isProvider, onClose, 
   const { t } = useTranslation();
   const reasons = isProvider ? PROVIDER_REASONS : CLIENT_REASONS;
   const [picked, setPicked] = useState(0);
+  const [details, setDetails] = useState('');
+  const [missing, setMissing] = useState(false);
+  // Once an artisan is on the job the reason goes to El 7al to be verified.
+  const reported = useMissionStore((s) => s.missionStatus !== null && s.missionStatus !== 'BROADCASTED');
+  const other = reasons[picked] === 'reasonOther';
+
+  const confirm = () => {
+    const written = details.trim();
+    if (other && written.length < 5) {
+      setMissing(true);
+      return;
+    }
+    onConfirm(written ? `${t(reasons[picked])} : ${written}` : t(reasons[picked]));
+  };
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title={t('cancelDialogTitle')} subtitle={t('cancelWhy')}>
@@ -55,15 +71,28 @@ export function CancelMissionDialog({ visible, cancelling, isProvider, onClose, 
           );
         })}
       </View>
+      {(other || reported) && (
+        <Input
+          placeholder={t('cancelReasonPlaceholder')}
+          accessibilityLabel={t('cancelReasonPlaceholder')}
+          value={details}
+          onChangeText={(text) => {
+            setDetails(text);
+            setMissing(false);
+          }}
+          multiline
+          maxLength={600}
+          error={missing ? t('cancelReasonRequired') : undefined}
+        />
+      )}
+      {reported && (
+        <Txt variant="small" color={colors.textMuted}>
+          {t('cancelReportNote')}
+        </Txt>
+      )}
       <View style={styles.buttons}>
         <Button title={t('keepShort')} onPress={onClose} disabled={cancelling} style={styles.half} />
-        <Button
-          title={t('cancel')}
-          variant="destructive"
-          onPress={() => onConfirm(t(reasons[picked]))}
-          loading={cancelling}
-          style={styles.half}
-        />
+        <Button title={t('cancel')} variant="destructive" onPress={confirm} loading={cancelling} style={styles.half} />
       </View>
     </BottomSheet>
   );

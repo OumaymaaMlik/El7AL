@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { homeOf } from '../components/RequireRole';
 import { Mail, Lock, ArrowRight, ArrowLeft, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { PixelBackground } from '../components/ui/PixelBackground';
 import { SiteHeader } from '../components/ui/SiteHeader';
@@ -14,7 +15,7 @@ import { api, apiErrorMessage } from '../services/api';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
-  const { setAuth } = useAuthStore();
+  const { setAuth, user: signedIn, token: signedInToken } = useAuthStore();
   const language = useLanguageStore((s) => s.language);
   const c = authCopy[language] ?? authCopy.fr;
 
@@ -60,6 +61,8 @@ export const LoginPage: React.FC = () => {
       setIsLoading(false);
     }
   };
+
+  if (signedIn && signedInToken && !isLoading) return <Navigate to={homeOf(signedIn.role)} replace />;
 
   return (
     <div className="relative min-h-screen bg-light-bg dark:bg-dark-bg text-slate-900 dark:text-slate-100">

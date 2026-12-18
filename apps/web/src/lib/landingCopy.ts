@@ -82,7 +82,7 @@ export const landingCopy: Record<Language, LandingCopy> = {
     ],
     pro: {
       title: 'Vous êtes artisan ?',
-      text: 'Recevez des demandes près de vous et développez votre activité. Commission fixe de 30 TND par mission terminée.',
+      text: 'Recevez des demandes près de vous et développez votre activité. Commission : 30 TND par mission terminée, plus 15 TND d’activation une seule fois, à régler par virement.',
       cta: 'Rejoindre El 7al',
     },
     footer: {
@@ -139,7 +139,7 @@ export const landingCopy: Record<Language, LandingCopy> = {
     ],
     pro: {
       title: 'Are you a tradesperson?',
-      text: 'Get requests near you and grow your business. Flat 30 TND commission per completed job.',
+      text: 'Get requests near you and grow your business. Commission: 30 TND per completed job, plus a one-time 15 TND activation fee, paid by bank transfer.',
       cta: 'Join El 7al',
     },
     footer: {

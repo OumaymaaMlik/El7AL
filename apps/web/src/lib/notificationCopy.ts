@@ -78,7 +78,7 @@ const fr: NotificationCopy = {
     title: 'Mission annulée par le client',
     text: r || "Le client a annulé l'intervention.",
   }),
-  completedPro: { title: 'Mission terminée', text: 'Commission de 30 TND prélevée.' },
+  completedPro: { title: 'Mission terminée', text: 'Commission de 30 TND ajoutée à votre compte.' },
   review: (rating, comment, client) => ({
     title: `Nouvel avis · ${rating}/5`,
     text: comment || `${client} a noté votre intervention.`,
@@ -131,7 +131,7 @@ const en: NotificationCopy = {
   }),
   cancelledByArtisan: (r) => ({ title: 'Job cancelled by the pro', text: r || 'The pro cancelled the job.' }),
   cancelledByClient: (r) => ({ title: 'Job cancelled by the customer', text: r || 'The customer cancelled the job.' }),
-  completedPro: { title: 'Job completed', text: 'Commission of 30 TND taken.' },
+  completedPro: { title: 'Job completed', text: 'Commission of 30 TND added to your account.' },
   review: (rating, comment, client) => ({
     title: `New review · ${rating}/5`,
     text: comment || `${client} rated your job.`,

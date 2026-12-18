@@ -7,18 +7,13 @@ export const FRAME_W = 112;
 const FRAME_H = 184;
 export const LIME = '#A3E635';
 const DARK = '#06140D';
-export const EASE = Easing.bezier(0.2, 0.8, 0.2, 1);
 
 export function FlyingKey({ left, t }: { left: number; t: Animated.Value }) {
-  const translateX = keyframes(
-    t,
-    [
-      [0, 70],
-      [0.32, 0],
-      [1, 0],
-    ],
-    EASE,
-  );
+  const translateX = keyframes(t, [
+    [0, 70],
+    [0.32, 0],
+    [1, 0],
+  ]);
   const opacity = keyframes(t, [
     [0, 0],
     [0.12, 1],
@@ -26,16 +21,12 @@ export function FlyingKey({ left, t }: { left: number; t: Animated.Value }) {
     [0.58, 0],
     [1, 0],
   ]);
-  const rotate = keyframes(
-    t,
-    [
-      [0, '0deg'],
-      [0.32, '0deg'],
-      [0.48, '90deg'],
-      [1, '90deg'],
-    ],
-    EASE,
-  );
+  const rotate = keyframes(t, [
+    [0, '0deg'],
+    [0.32, '0deg'],
+    [0.48, '90deg'],
+    [1, '90deg'],
+  ]);
   return (
     <Animated.View
       pointerEvents="none"

@@ -353,3 +353,22 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Edge adds its own eye to password fields, next to ours. */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
+/* iPhone Safari zooms into a field whose text is under 16px. */
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+.dark .leaflet-tile {
+  filter: brightness(0.7) contrast(1.1) saturate(0.8);
+}

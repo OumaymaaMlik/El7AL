@@ -35,7 +35,6 @@ export const UserCard: React.FC<UserCardProps> = ({ user: u, onInspect, onMissio
             </span>
             <h4 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 transition-colors flex items-center gap-1.5">
               {u.fullName}
-              <Eye className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 group-hover:text-emerald-500" />
             </h4>
             <span className="text-xs text-slate-500">{u.phoneNumber}</span>
           </div>

@@ -14,6 +14,7 @@ export function useProviderMissions(onAccepted: (missionId: string) => void) {
   const [missions, setMissions] = useState<Mission[]>([]);
   const [completedCount, setCompletedCount] = useState<number | null>(null);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
     try {
@@ -23,6 +24,8 @@ export function useProviderMissions(onAccepted: (missionId: string) => void) {
       setCompletedCount(res.data.meta?.completedCount ?? null);
     } catch {
       setMissions([]);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -69,5 +72,6 @@ export function useProviderMissions(onAccepted: (missionId: string) => void) {
     completedCount: completedCount ?? missions.filter((m) => m.status === 'COMPLETED').length,
     acceptingId,
     accept,
+    loading,
   };
 }

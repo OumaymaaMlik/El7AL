@@ -6,6 +6,7 @@ import { useNotificationStore } from '../../notifications/store/useNotificationS
 import { getApiErrorMessage } from '../../../shared/utils/apiError';
 import { logger } from '../../../shared/utils/logger';
 import { getSocket, joinMissionRoom, leaveMissionRoom } from '../../../services/socket/socket.client';
+import { useOnReturn } from '../../../services/socket/useOnReturn';
 import { ROUTES } from '../../../navigation/routes';
 import { useAuthStore } from '../../auth';
 import { cancelMission, fetchMission, fetchMissionHistory } from '../api/mission.api';
@@ -43,24 +44,35 @@ export function useTracking(paramId?: string) {
     },
   });
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const missions = await fetchMissionHistory();
-      if (missions) {
-        setHistory(missions);
-        setMission(missions.find((m) => m.status !== 'COMPLETED' && m.status !== 'CANCELLED') || null);
+  /** Reads the mission again. `quiet` keeps what is on screen (and any open window) while it does. */
+  const load = useCallback(
+    async (quiet = false) => {
+      if (!quiet) setLoading(true);
+      try {
+        const missions = await fetchMissionHistory();
+        let current: Mission | null = null;
+        if (missions) {
+          current = missions.find((m) => m.status !== 'COMPLETED' && m.status !== 'CANCELLED') || null;
+          setHistory(missions);
+          setMission(current);
+        }
+        if (paramId) {
+          const detailed = await fetchMission(paramId);
+          if (detailed && detailed.status !== 'COMPLETED' && detailed.status !== 'CANCELLED') {
+            current = detailed;
+            setMission(detailed);
+          }
+        }
+        return current;
+      } catch (e) {
+        logger.warn('Failed to fetch mission details & history:', e);
+        return null;
+      } finally {
+        setLoading(false);
       }
-      if (paramId) {
-        const detailed = await fetchMission(paramId);
-        if (detailed) setMission(detailed);
-      }
-    } catch (e) {
-      logger.warn('Failed to fetch mission details & history:', e);
-    } finally {
-      setLoading(false);
-    }
-  }, [paramId]);
+    },
+    [paramId],
+  );
 
   const loadRef = useRef(load);
   loadRef.current = load;
@@ -68,6 +80,15 @@ export function useTracking(paramId?: string) {
   useEffect(() => {
     load();
   }, [load, searchingMissionId]);
+
+  useOnReturn(() => {
+    // The rating window belongs to a mission that is already closed: leave it alone.
+    if (flow.ratingOpen) return;
+    void load(true).then((current) => {
+      // The end of the work was announced while the app was away: ask the client now.
+      if (!isProvider && current?.status === 'DUAL_CONFIRM') flow.setDualOpen(true);
+    });
+  });
 
   // Live mission events for the mission on screen.
   useEffect(() => {
@@ -83,11 +104,11 @@ export function useTracking(paramId?: string) {
       router.replace(ROUTES.home);
     };
     const onStatusUpdate = (data: { status?: string; providerConfirmed?: boolean }) => {
-      loadRef.current();
+      loadRef.current(true);
       if (!isProvider && (data.status === 'DUAL_CONFIRM' || data.providerConfirmed)) flow.setDualOpen(true);
     };
     const onCompleted = () => {
-      loadRef.current();
+      loadRef.current(true);
       if (!isProvider) {
         flow.setDualOpen(false);
         flow.setRatingOpen(true);
@@ -134,7 +155,7 @@ export function useTracking(paramId?: string) {
 
   const refresh = async () => {
     setRefreshing(true);
-    await load();
+    await load(true);
     setRefreshing(false);
   };
 

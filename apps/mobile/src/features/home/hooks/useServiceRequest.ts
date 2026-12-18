@@ -5,7 +5,7 @@ import { useNotificationStore } from '../../notifications/store/useNotificationS
 import { getApiErrorMessage } from '../../../shared/utils/apiError';
 import { logger } from '../../../shared/utils/logger';
 import { getCurrentCoords, type Coords } from '../../map/services/location';
-import { reverseGeocode } from '../../map/services/geocoding';
+import { findAddress, reverseGeocode } from '../../map/services/geocoding';
 import { joinMissionRoom } from '../../../services/socket/socket.client';
 import { fetchCategories, type Category } from '../../categories';
 import { requestMission } from '../../missions/api/mission.api';
@@ -105,7 +105,9 @@ export function useServiceRequest(locateOnMount = true) {
     }
 
     setSubmitting(true);
-    const here = coords ?? (await locate());
+    // A typed address is where the artisan must go, wherever the phone is.
+    const typed = addressEdited.current && locationText.trim() ? await findAddress(locationText.trim()) : null;
+    const here = typed ?? coords ?? (await locate());
     if (!here) {
       setSubmitting(false);
       setFormErrors({ submit: t('errEnableLocation') });

@@ -33,6 +33,7 @@ interface MissionCopy {
     open: string;
     date: string;
     duration: string;
+    amount: string;
     minutes: (n: number) => string;
     address: string;
     problem: string;
@@ -85,6 +86,7 @@ const missionCopy: Record<Language, MissionCopy> = {
       open: 'Voir le détail',
       date: 'Demandée le',
       duration: 'Durée des travaux',
+      amount: 'Montant payé',
       minutes: (n) => `${n} min`,
       address: "Adresse d'intervention",
       problem: 'Problème décrit',
@@ -135,6 +137,7 @@ const missionCopy: Record<Language, MissionCopy> = {
       open: 'See details',
       date: 'Requested on',
       duration: 'Work duration',
+      amount: 'Amount paid',
       minutes: (n) => `${n} min`,
       address: 'Job address',
       problem: 'Problem described',
@@ -185,6 +188,7 @@ const missionCopy: Record<Language, MissionCopy> = {
       open: 'عرض التفاصيل',
       date: 'تاريخ الطلب',
       duration: 'مدة الأشغال',
+      amount: 'المبلغ المدفوع',
       minutes: (n) => `${n} د`,
       address: 'عنوان التدخّل',
       problem: 'المشكل الموصوف',

@@ -14,7 +14,7 @@ export const ProviderTermsNotice: React.FC = () => {
   const acceptTerms = useProviderStore((s) => s.acceptTerms);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [later, setLater] = useState(false);
+  const later = useProviderStore((s) => s.termsLater);
   const open = isProvider && accepted === false && !later;
 
   const accept = async () => {
@@ -36,7 +36,12 @@ export const ProviderTermsNotice: React.FC = () => {
   ];
 
   return (
-    <Modal isOpen={open} onClose={() => setLater(true)} title={copy.termsTitle} maxWidth="lg">
+    <Modal
+      isOpen={open}
+      onClose={() => useProviderStore.setState({ termsLater: true })}
+      title={copy.termsTitle}
+      maxWidth="lg"
+    >
       <div className="space-y-5">
         <p className="text-slate-700 dark:text-slate-300">{copy.termsIntro}</p>
         {rows.map(({ Icon, title, text }) => (

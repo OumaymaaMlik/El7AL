@@ -15,6 +15,7 @@ import {
   Flower2,
   Construction,
 } from 'lucide-react';
+import { ICON_GALLERY, renderCategoryIcon } from '../ui/categoryIcons';
 
 export interface Category {
   id: string;
@@ -27,11 +28,22 @@ export interface Category {
 }
 
 export const getCategoryIcon = (name: string, iconName?: string) => {
-  const lowerName = (name + ' ' + (iconName || '')).toLowerCase();
+  // The icon chosen in the admin panel wins; the name is only guessed from when there is none.
+  if (iconName && ICON_GALLERY.some((i) => i.name === iconName))
+    return renderCategoryIcon(iconName, 'w-[18px] h-[18px]');
+  const lowerName = name.toLowerCase();
 
   if (
+    lowerName.includes('électromén') ||
+    lowerName.includes('tv') ||
+    lowerName.includes('lave') ||
+    lowerName.includes('four')
+  ) {
+    return <Tv className="w-[18px] h-[18px]" />;
+  }
+  if (
     lowerName.includes('plomb') ||
-    lowerName.includes('eau') ||
+    /(^|[^a-zà-ÿ])eau/.test(lowerName) ||
     lowerName.includes('fuite') ||
     lowerName.includes('sanitaire')
   ) {
@@ -95,14 +107,6 @@ export const getCategoryIcon = (name: string, iconName?: string) => {
   }
   if (lowerName.includes('peint') || lowerName.includes('déco') || lowerName.includes('rénov')) {
     return <Paintbrush className="w-[18px] h-[18px]" />;
-  }
-  if (
-    lowerName.includes('électromén') ||
-    lowerName.includes('tv') ||
-    lowerName.includes('lave') ||
-    lowerName.includes('four')
-  ) {
-    return <Tv className="w-[18px] h-[18px]" />;
   }
   if (lowerName.includes('sécurit') || lowerName.includes('alarme') || lowerName.includes('caméra')) {
     return <Shield className="w-[18px] h-[18px]" />;

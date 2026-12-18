@@ -20,13 +20,12 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
     const newMode: ThemeMode = get().mode === 'dark' ? 'light' : 'dark';
     const newColors = newMode === 'dark' ? DarkColors : LightColors;
 
+    set({ mode: newMode, colors: newColors });
     try {
       await setStorageItem('app_theme', newMode);
     } catch (e) {
       logger.warn('Failed to save theme setting:', e);
     }
-
-    set({ mode: newMode, colors: newColors });
   },
 
   loadSavedTheme: async () => {

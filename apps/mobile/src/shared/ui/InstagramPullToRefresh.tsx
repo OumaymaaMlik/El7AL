@@ -46,7 +46,8 @@ export function InstagramPullToRefresh({
   const windowHeight = Dimensions.get('window').height || 800;
   const ONE_FIFTH_HEIGHT = Math.round(windowHeight * 0.2);
 
-  const activeHeight = refreshing ? ONE_FIFTH_HEIGHT : isPulling ? pullDistance : 0;
+  // The tall bar is for the web only: phones show the system's own spinner.
+  const activeHeight = Platform.OS !== 'web' ? 0 : refreshing ? ONE_FIFTH_HEIGHT : isPulling ? pullDistance : 0;
   const opacityVal = refreshing ? 1 : Math.min(pullDistance / (ONE_FIFTH_HEIGHT * 0.5), 1);
 
   const handleTouchStart = (e: PointerLike) => {
@@ -105,8 +106,10 @@ export function InstagramPullToRefresh({
       <KeyboardAwareScrollView
         {...rest}
         style={style}
-        contentContainerStyle={contentContainerStyle}
+        // Flattened: on Android the keyboard library replaces the bottom padding of a style list with 0.
+        contentContainerStyle={StyleSheet.flatten(contentContainerStyle)}
         enableOnAndroid={true}
+        keyboardShouldPersistTaps="handled"
         extraScrollHeight={100}
         keyboardOpeningTime={0}
         onScroll={(e) => {

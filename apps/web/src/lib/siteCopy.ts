@@ -233,7 +233,7 @@ const fr: SiteCopy = {
       {
         group: 'pro',
         q: 'Quelle commission prélevez-vous ?',
-        a: 'Une commission fixe de 30 TND par mission terminée, prélevée automatiquement à la clôture. Pas de pourcentage sur vos prix.',
+        a: 'Une commission fixe de 30 TND par mission terminée, plus 15 TND d’activation une seule fois. Le client vous paie en espèces. La première intervention se règle tout de suite (45 TND), les suivantes en une fois à la fin de la semaine, par virement. Pas de pourcentage sur vos prix.',
       },
       {
         group: 'pro',
@@ -289,7 +289,7 @@ const fr: SiteCopy = {
     proLabel: 'Pour les artisans',
     proTitle: 'Des demandes près de chez vous. Une commission fixe.',
     proText:
-      'Vous recevez les demandes en direct et gardez le contrôle. Commission fixe de 30 TND par mission terminée.',
+      'Vous recevez les demandes en direct et gardez le contrôle. Commission : 30 TND par mission terminée, plus 15 TND d’activation une seule fois, à régler par virement.',
     tradesLabel: 'Métiers',
     tradesTitle: 'De la fuite d’eau à la serrure bloquée',
     faqLabel: 'FAQ',
@@ -413,7 +413,7 @@ const en: SiteCopy = {
       {
         group: 'pro',
         q: 'What commission do you take?',
-        a: 'A flat 30 TND per completed job, taken automatically when it closes. No percentage on your prices.',
+        a: 'A flat 30 TND per completed job, plus a one-time 15 TND activation fee. The client pays you in cash. The first job is settled at once (45 TND), later ones in one bank transfer at the end of the week. No percentage on your prices.',
       },
       {
         group: 'pro',
@@ -468,7 +468,8 @@ const en: SiteCopy = {
     seeHow: 'See how it works',
     proLabel: 'For pros',
     proTitle: 'Requests near you. A flat commission.',
-    proText: 'You receive requests live and stay in control. Flat 30 TND commission per completed job.',
+    proText:
+      'You receive requests live and stay in control. Commission: 30 TND per completed job, plus a one-time 15 TND activation fee, paid by bank transfer.',
     tradesLabel: 'Trades',
     tradesTitle: 'From a water leak to a locked door',
     faqLabel: 'FAQ',

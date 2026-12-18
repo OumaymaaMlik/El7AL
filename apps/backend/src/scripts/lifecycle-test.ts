@@ -9,7 +9,9 @@
 import { publish } from '../events/domain-events.js';
 import { verifyAccessToken } from '../services/sessions.js';
 import './test-env.js';
-import { endOfBillingWeek } from '../config/business.js';
+import { offerOpenMissionsTo, widenSearch } from '../modules/mission/mission.lateOffers.js';
+import { searchRadiusKm } from '../modules/mission/mission.radius.js';
+import { TERMS_VERSION, endOfBillingWeek } from '../config/business.js';
 import { io as connect, Socket } from 'socket.io-client';
 import { buildServer } from '../server.js';
 import { CATEGORIES } from './categories.js';
@@ -177,6 +179,11 @@ async function main() {
 
     const stranger = await register('provider', 3, category.id);
     await db.user.updateMany({ where: { id: { in: [provider.id, stranger.id] } }, data: { status: 'ACTIVE' } });
+    // Both accepted the fees (without that they get no offers); the acceptance itself is checked further down.
+    await db.providerProfile.updateMany({
+      where: { userId: { in: [provider.id, stranger.id] } },
+      data: { termsVersion: TERMS_VERSION },
+    });
 
     const emptyCin = await call('POST', '/auth/register/provider', undefined, {
       fullName: 'Empty Field',
@@ -341,6 +348,54 @@ async function main() {
       `${takenForOthers.count()}/${takenForAccepter.count()}`,
     );
 
+    // ---- What "accept" refuses
+    const owner = await db.mission.findUniqueOrThrow({ where: { id: missionId } });
+    const spare = await db.mission.create({
+      data: {
+        clientId: owner.clientId,
+        categoryId: category.id,
+        pickupLat: pickup.lat,
+        pickupLng: pickup.lng,
+        addressText: 'Spare request',
+        status: 'BROADCASTED',
+      },
+    });
+    missionIds.push(spare.id);
+    const second = await call('POST', `/missions/${spare.id}/accept`, provider.token);
+    check(
+      'an artisan on a job cannot take a second one',
+      second.status === 409 && String(second.body?.error).includes('en cours'),
+      JSON.stringify(second.body),
+    );
+    const strangerProfile = { where: { userId: stranger.id } };
+    await db.providerProfile.update({ ...strangerProfile, data: { termsVersion: null } });
+    const unsigned = await call('POST', `/missions/${spare.id}/accept`, stranger.token);
+    check(
+      'an artisan who has not accepted the fees cannot take a job',
+      unsigned.status === 409 && String(unsigned.body?.error).includes('frais'),
+      JSON.stringify(unsigned.body),
+    );
+    const near = `/missions/candidates?categoryId=${category.id}&pickupLat=${pickup.lat}&pickupLng=${pickup.lng}`;
+    const listedIds = async () =>
+      ((await call('GET', near, client.token)).body?.data ?? []).map((c: any) => c.providerId);
+    const strangerId = (await db.providerProfile.findUniqueOrThrow(strangerProfile)).id;
+    check('and is not offered any', !(await listedIds()).includes(strangerId));
+    await db.providerProfile.update({ ...strangerProfile, data: { termsVersion: TERMS_VERSION } });
+    const radius = (await db.providerProfile.findUniqueOrThrow(strangerProfile)).radiusKm;
+    const farLat = `pickupLat=${pickup.lat + 0.05}`;
+    const fiveKm = near.replace(`pickupLat=${pickup.lat}`, farLat);
+    const offeredFar = async () =>
+      ((await call('GET', fiveKm, client.token)).body?.data ?? []).some((c: any) => c.providerId === strangerId);
+    await db.providerProfile.update({ ...strangerProfile, data: { radiusKm: 2 } });
+    check('an artisan is not offered a job beyond their own radius', !(await offeredFar()));
+    await db.providerProfile.update({ ...strangerProfile, data: { radiusKm: 10 } });
+    check('and is offered it within the radius', await offeredFar());
+    await db.providerProfile.update({ ...strangerProfile, data: { radiusKm: radius } });
+    await db.mission.update({ where: { id: spare.id }, data: { status: 'CANCELLED' } });
+    const gone = await call('POST', `/missions/${spare.id}/accept`, stranger.token);
+    const untouched = await db.mission.findUniqueOrThrow({ where: { id: spare.id } });
+    check('a cancelled request cannot be accepted', gone.status === 409 && untouched.status === 'CANCELLED');
+
     const intruder = await call('POST', `/missions/${missionId}/start-route`, stranger.token);
     check('another artisan cannot drive the mission', intruder.status >= 400);
 
@@ -449,6 +504,39 @@ async function main() {
       `${providerAgain.status} / ${String(kept.body?.data?.declaredAmount)}`,
     );
 
+    // ---- Either side can cancel a job under way, with a reason; the admins get a report to verify
+    const jobOwner = await db.mission.findUniqueOrThrow({ where: { id: missionId } });
+    for (const [who, token, status] of [
+      ['client', client.token, 'IN_PROGRESS'],
+      ['artisan', provider.token, 'DUAL_CONFIRM'],
+    ] as const) {
+      const job = await db.mission.create({
+        data: {
+          clientId: jobOwner.clientId,
+          providerId: jobOwner.providerId,
+          categoryId: category.id,
+          pickupLat: pickup.lat,
+          pickupLng: pickup.lng,
+          addressText: 'Cancelled job',
+          status,
+        },
+      });
+      missionIds.push(job.id);
+      const silent = await call('POST', `/missions/${job.id}/cancel`, token, { reason: '   ' });
+      check(`the ${who} cannot cancel a job without giving a reason`, silent.status >= 400, String(silent.status));
+      const explained = await call('POST', `/missions/${job.id}/cancel`, token, { reason: 'Panne de voiture' });
+      check(
+        `the ${who} can cancel a job (${status}) with a reason`,
+        explained.status === 200,
+        JSON.stringify(explained.body).slice(0, 120),
+      );
+      const report = await db.dispute.findFirst({ where: { missionId: job.id } });
+      check(
+        `the cancellation by the ${who} is reported to the admins`,
+        report?.status === 'OPEN' && report.reason.includes('Panne de voiture'),
+        JSON.stringify(report),
+      );
+    }
     const completed = waitFor(providerSocket, 'mission:completed');
     const confirm = await call('POST', `/missions/${missionId}/dual-confirm`, client.token);
     check(
@@ -510,6 +598,74 @@ async function main() {
 
     const done = await db.mission.findUnique({ where: { id: missionId } });
     check('mission ends COMPLETED', done?.status === 'COMPLETED', String(done?.status));
+
+    // ---- A double tap on "request" opens one search
+    const twin = { ...request, pickupLat: pickup.lat + 3 };
+    const both = await Promise.all([
+      call('POST', '/missions/request', client.token, twin),
+      call('POST', '/missions/request', client.token, twin),
+    ]);
+    check(
+      'two requests sent at once open a single search',
+      both.filter((r) => r.status === 201).length === 1,
+      both.map((r) => r.status).join('/'),
+    );
+    const opened = both.find((r) => r.status === 201)?.body?.data?.mission?.id;
+    if (opened) {
+      missionIds.push(opened);
+      await call('POST', `/missions/${opened}/cancel`, client.token, { reason: 'test' });
+    }
+
+    // ---- A search starts at 5 km and reaches further with time, within each artisan's own radius
+    const far = { lat: pickup.lat + 6, lng: pickup.lng };
+    await db.providerProfile.update({ where: { userId: stranger.id }, data: { radiusKm: 15 } });
+    const placed = await call('PUT', '/geo/provider/availability', stranger.token, {
+      isAvailable: true,
+      currentLat: far.lat + 0.072, // about 8 km away
+      currentLng: far.lng,
+    });
+    check(
+      'an artisan is placed 8 km from a new search',
+      placed.status === 200,
+      JSON.stringify(placed.body).slice(0, 120),
+    );
+    const early = collect(strangerSocket, 'mission:new_offer');
+    const wide = await call('POST', '/missions/request', client.token, {
+      ...request,
+      pickupLat: far.lat,
+      pickupLng: far.lng,
+    });
+    const wideId: string = wide.body?.data?.mission?.id;
+    missionIds.push(wideId);
+    check(
+      'at the start of a search an artisan 8 km away is not asked',
+      wide.status === 201 && wide.body?.data?.notifiedProviderCount === 0,
+      JSON.stringify(wide.body).slice(0, 160),
+    );
+    await offerOpenMissionsTo(stranger.id);
+    await sleep(400);
+    check('nor when they reopen the app during the first seconds', early.count() === 0, String(early.count()));
+    const widened = waitFor(strangerSocket, 'mission:new_offer', 3000, (d) => d.missionId === wideId);
+    await widenSearch(wideId, 10);
+    check('once the search reaches 10 km they receive the request', Boolean(await widened));
+    const resent = collect(strangerSocket, 'mission:new_offer', (d) => d.missionId === wideId);
+    await widenSearch(wideId, 25);
+    await sleep(400);
+    check('the next widening does not send it to them a second time', resent.count() === 0, String(resent.count()));
+    check(
+      'the search radius follows the clock',
+      [0, 19, 20, 39, 40].map((s) => searchRadiusKm(new Date(0), new Date(s * 1000))).join('/') === '5/5/10/10/25',
+    );
+    await call('POST', `/missions/${wideId}/cancel`, client.token, { reason: 'test' });
+    check(
+      'cancelling a search nobody accepted creates no report',
+      (await db.dispute.count({ where: { missionId: wideId } })) === 0,
+    );
+    await call('PUT', '/geo/provider/availability', stranger.token, {
+      isAvailable: true,
+      currentLat: pickup.lat + 0.01,
+      currentLng: pickup.lng,
+    });
 
     // ---- History payload
     const history = await call('GET', '/missions/history?limit=5', client.token);
@@ -589,6 +745,13 @@ async function main() {
       'the pending artisan is in the admin queue with the documents',
       queue.status === 200 &&
         (queue.body?.data ?? []).some((p: any) => p.id === newcomerProfile?.id && p.documentsUrl?.length > 0),
+    );
+    // Blocking then unblocking must not skip the identity check.
+    for (const status of ['BLOCKED', 'ACTIVE'])
+      await call('PUT', `/admin/users/${newcomer.id}/status`, adminToken, { status });
+    check(
+      'unblocking an artisan who was never verified does not activate them',
+      (await db.user.findUnique({ where: { id: newcomer.id } }))?.status === 'PENDING_VERIFICATION',
     );
     const notAdmin = await call('PUT', `/admin/providers/${newcomerProfile?.id}/verify`, client.token, {
       approve: true,
@@ -716,16 +879,15 @@ async function main() {
     const pendingList = await call('GET', '/admin/topups/pending', adminToken);
     const waitingRow = (pendingList.body?.data ?? []).find((x: any) => x.id === commissionTopup.body?.data?.id);
     check('the admin sees what is owed next to the receipt', waitingRow?.owed === 45, JSON.stringify(waitingRow?.owed));
-    const approvedCommission = await call(
-      'POST',
-      `/admin/topups/${commissionTopup.body?.data?.id}/approve`,
-      adminToken,
-    );
+    const approveUrl = `/admin/topups/${commissionTopup.body?.data?.id}/approve`;
+    const twice = await Promise.all([call('POST', approveUrl, adminToken), call('POST', approveUrl, adminToken)]);
     check(
       'the admin confirms the commission transfer',
-      approvedCommission.status === 200,
-      String(approvedCommission.status),
+      twice.filter((r) => r.status === 200).length === 1,
+      twice.map((r) => r.status).join('/'),
     );
+    const credited = await db.providerProfile.findUniqueOrThrow({ where: { userId: provider.id } });
+    check('two approvals at once credit the transfer once', Number(credited.walletBalance) === 0);
     const paidOnline = await call('PUT', '/geo/provider/availability', provider.token, {
       isAvailable: true,
       currentLat: pickup.lat + 0.01,
@@ -742,7 +904,12 @@ async function main() {
         Number(ledger.body?.data?.transactions?.[0]?.receivedAmount) === 45,
       JSON.stringify(ledger.body?.data?.charges).slice(0, 140),
     );
-    check('the fees are not accepted until the artisan says so', ledger.body?.data?.termsAccepted === false);
+    await db.providerProfile.update({
+      where: { userId: provider.id },
+      data: { termsVersion: null, termsAcceptedAt: null },
+    });
+    const unsignedLedger = await call('GET', '/wallet/transactions', provider.token);
+    check('the fees are not accepted until the artisan says so', unsignedLedger.body?.data?.termsAccepted === false);
     const signed = await call('POST', '/wallet/accept-terms', provider.token, {});
     const signedAgain = await call('POST', '/wallet/accept-terms', provider.token, {});
     check(

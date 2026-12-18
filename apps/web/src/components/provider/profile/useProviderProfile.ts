@@ -103,7 +103,7 @@ export function useProviderProfile() {
     try {
       const res = await api.put('/users/profile', {
         fullName,
-        avatarUrl: avatarUrl || undefined,
+        avatarUrl: avatarUrl || null,
         defaultAddress: address || undefined,
         ...(coords ? { defaultLat: coords.lat, defaultLng: coords.lng } : {}),
       });
@@ -111,7 +111,7 @@ export function useProviderProfile() {
       const saved = res.data.data;
       if (user)
         setAuth(
-          { ...user, fullName: saved?.fullName || fullName, avatarUrl: saved?.avatarUrl ?? avatarUrl },
+          { ...user, fullName: saved?.fullName || fullName, avatarUrl: saved?.avatarUrl ?? undefined },
           token || '',
         );
       addNotification({

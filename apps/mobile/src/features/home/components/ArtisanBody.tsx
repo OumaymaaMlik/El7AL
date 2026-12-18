@@ -156,7 +156,7 @@ export function ArtisanBody({ due, wallet, block, available, missionActive, comp
                 <TradeTile name={mission.category?.name} size={42} />
                 <View style={styles.flex}>
                   <Txt variant="bodyStrong" numberOfLines={1}>
-                    {mission.description || mission.category?.name || initialsOf(name)}
+                    {mission.category?.name || mission.description || initialsOf(name)}
                   </Txt>
                   <Txt variant="caption" color={colors.textMuted} numberOfLines={1}>
                     {[name, formatDate(mission.completedAt || mission.createdAt, language)].join(' · ')}

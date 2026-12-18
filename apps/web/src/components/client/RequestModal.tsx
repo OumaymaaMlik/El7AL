@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, AlertTriangle, ArrowRight } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import { AddressField } from '../ui/AddressField';
+import { pointOf } from '../../services/geocoding';
 import { Category, getCategoryIcon } from './CategoryGrid';
 import { ProblemField } from './request/ProblemField';
 import { api, apiErrorMessage } from '../../services/api';
@@ -53,6 +54,18 @@ export const RequestModal: React.FC<RequestModalProps> = ({
     setError(null);
   }, [isOpen, category, defaultAddress, defaultLat, defaultLng, defaultDescription]);
 
+  // A typed address is placed on the map, so the artisan is sent to it and not to a default point.
+  useEffect(() => {
+    if (!isOpen || typeof defaultLat === 'number' || !defaultAddress || defaultAddress.startsWith('+')) return;
+    let stale = false;
+    void pointOf(defaultAddress).then((found) => {
+      if (!stale && found) setPoint((current) => current ?? found);
+    });
+    return () => {
+      stale = true;
+    };
+  }, [isOpen, defaultAddress, defaultLat]);
+
   if (!category) return null;
 
   const submit = async (e: React.FormEvent) => {
@@ -92,7 +105,7 @@ export const RequestModal: React.FC<RequestModalProps> = ({
         <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-brand-500 dark:text-brand-accent flex items-center justify-center shrink-0">
-              {getCategoryIcon(category.name)}
+              {getCategoryIcon(category.name, category.icon)}
             </div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">{category.name}</h2>
           </div>

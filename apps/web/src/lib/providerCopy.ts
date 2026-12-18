@@ -94,7 +94,8 @@ const providerCopy: Record<Language, ProviderCopy> = {
     offerAccept: 'Accepter',
     offerAccepting: 'Acceptation…',
     offerDecline: 'Refuser',
-    offerCommission: 'Commission fixe de 30 TND, prélevée automatiquement à la clôture de l’intervention.',
+    offerCommission:
+      'Commission de 30 TND par intervention terminée, à régler par virement (première fois : + 15 TND d’activation).',
     km: 'km',
     fromYou: 'de votre position',
     pendingTitle: 'Votre compte est en cours de vérification',
@@ -148,7 +149,7 @@ const providerCopy: Record<Language, ProviderCopy> = {
     offerAccept: 'Accept',
     offerAccepting: 'Accepting…',
     offerDecline: 'Decline',
-    offerCommission: 'Flat commission of 30 TND, taken automatically when the job is closed.',
+    offerCommission: 'Commission of 30 TND per completed job, paid by bank transfer (first job: + 15 TND activation).',
     km: 'km',
     fromYou: 'from your position',
     pendingTitle: 'Your account is being verified',

@@ -50,6 +50,10 @@ interface ProviderPresence {
   /** Whether the current fees were accepted (kept by the server); unknown until loaded. */
   termsAccepted: boolean | null;
   acceptTerms: () => Promise<void>;
+  /** The artisan closed the fees window: not asked again until the next sign-in. */
+  termsLater: boolean;
+  /** Forgets everything about the artisan (on sign-out). */
+  reset: () => void;
   load: () => Promise<void>;
   /** An admin decided: reflect it at once without waiting for a reload. */
   applyVerification: (status: string, note: string | null) => void;
@@ -57,7 +61,7 @@ interface ProviderPresence {
   setOnline: (online: boolean) => Promise<string | null>;
 }
 
-export const useProviderStore = create<ProviderPresence>((set, get) => ({
+const EMPTY = {
   isOnline: false,
   isLoaded: false,
   isBusy: false,
@@ -76,6 +80,12 @@ export const useProviderStore = create<ProviderPresence>((set, get) => ({
   charges: [],
   transfers: [],
   termsAccepted: null,
+  termsLater: false,
+} satisfies Partial<ProviderPresence>;
+
+export const useProviderStore = create<ProviderPresence>((set, get) => ({
+  ...EMPTY,
+  reset: () => set(EMPTY),
 
   acceptTerms: async () => {
     await api.post('/wallet/accept-terms', {});

@@ -141,24 +141,25 @@ export function ProfileScreen() {
         uri={edit.avatarUrl}
       />
 
-      <EditProfileSheet form={edit} isClient={data.profile?.role === 'CLIENT'} displayName={activeUser?.fullName} />
-      <ChangePasswordSheet form={edit} />
-      <AddressMapSheet
-        visible={edit.mapOpen}
-        lat={edit.lat}
-        lng={edit.lng}
-        onClose={() => edit.setMapOpen(false)}
-        onSelect={edit.selectMapLocation}
-      />
-      <OtpVerificationSheet
-        visible={edit.otpVisible}
-        onClose={() => edit.setOtpVisible(false)}
-        onVerify={edit.performSave}
-        identifier={edit.otpIdentifier}
-        sendCode={requestEmailChange}
-        checkCode={confirmEmailChange}
-        loading={edit.saving}
-      />
+      <EditProfileSheet form={edit} isClient={data.profile?.role === 'CLIENT'} displayName={activeUser?.fullName}>
+        <ChangePasswordSheet form={edit} />
+        <AddressMapSheet
+          visible={edit.mapOpen}
+          lat={edit.lat}
+          lng={edit.lng}
+          onClose={() => edit.setMapOpen(false)}
+          onSelect={edit.selectMapLocation}
+        />
+        <OtpVerificationSheet
+          visible={edit.otpVisible}
+          onClose={() => edit.setOtpVisible(false)}
+          onVerify={edit.performSave}
+          identifier={edit.otpIdentifier}
+          sendCode={requestEmailChange}
+          checkCode={confirmEmailChange}
+          loading={edit.saving}
+        />
+      </EditProfileSheet>
     </InstagramPullToRefresh>
   );
 }

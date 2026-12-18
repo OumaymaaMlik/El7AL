@@ -28,7 +28,7 @@ export const RegisterPage: React.FC = () => {
           title={isProvider ? 'Rejoignez les artisans El 7al.' : 'Votre compte client, en quelques secondes.'}
           text={
             isProvider
-              ? 'Recevez des demandes près de vous, avec une commission fixe de 30 TND par mission terminée.'
+              ? 'Recevez des demandes près de vous, avec une commission de 30 TND par mission terminée (plus 15 TND d’activation une seule fois).'
               : 'Décrivez la panne, un artisan vérifié proche de vous répond en direct.'
           }
         />

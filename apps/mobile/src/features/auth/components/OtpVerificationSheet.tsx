@@ -225,7 +225,7 @@ export function OtpVerificationSheet({
             >
               <RotateCw size={14} color={colors.accentText} />
               <Txt variant="smallStrong" color={colors.accentText}>
-                {resending ? 'Envoi…' : t('resendCode') || 'Renvoyer le code'}
+                {resending ? t('loadingShort') : t('resendCode')}
               </Txt>
             </Pressable>
           )}

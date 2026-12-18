@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, RotateCw, AlertCircle } from 'lucide-react';
+import { CancelMissionModal } from '../components/ui/CancelMissionModal';
 import { ProviderLayout } from '../layouts/ProviderLayout';
 import { GlassCard } from '../components/ui/GlassCard';
 import { Button } from '../components/ui/Button';
@@ -91,6 +92,7 @@ export const ProviderTrackingPage: React.FC = () => {
   const etaMinutes = stream.etaMinutes ?? (localDistance !== null ? Math.ceil((localDistance / 30) * 60) : null);
 
   const [askAmount, setAskAmount] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
 
   // One button, one server step. Finishing asks for the price first: the client confirms it.
   const handleAdvanceSubStep = async (amount?: number) => {
@@ -103,7 +105,7 @@ export const ProviderTrackingPage: React.FC = () => {
     try {
       setIsActionLoading(true);
       // The server accepts "arrived" only close to the client, so the current position goes with it.
-      const where = endpoint === 'arrived' ? await getPosition(10000, true) : null;
+      const where = endpoint === 'arrived' || endpoint === 'start-route' ? await getPosition(10000, true) : null;
       await api.post(`/missions/${mission.id}/${endpoint}`, amount === undefined ? (where ?? {}) : { amount });
       setAskAmount(false);
       await reload();
@@ -200,6 +202,7 @@ export const ProviderTrackingPage: React.FC = () => {
                   clientLat={pickupLat}
                   clientLng={pickupLng}
                   addressText={mission.addressText}
+                  clientLabel="Client"
                   providerLat={position?.lat ?? null}
                   providerLng={position?.lng ?? null}
                   providerName={user?.fullName?.split(' ')[0] || 'Vous'}
@@ -221,7 +224,20 @@ export const ProviderTrackingPage: React.FC = () => {
                   clientFirstName={mission.client?.user?.fullName?.split(' ')[0] || 'Client'}
                   initialMessages={mission.messages}
                 />
+                <button
+                  type="button"
+                  onClick={() => setCancelOpen(true)}
+                  className="w-full py-2 text-xs font-bold text-rose-600 hover:text-rose-700 dark:text-rose-400 underline underline-offset-4"
+                >
+                  Annuler l&apos;intervention
+                </button>
                 <ReportProblem missionId={mission.id} className="w-full" />
+                <CancelMissionModal
+                  missionId={cancelOpen ? mission.id : null}
+                  needsReason
+                  onClose={() => setCancelOpen(false)}
+                  onCancelled={goHome}
+                />
               </div>
             </div>
 

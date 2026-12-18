@@ -1,4 +1,5 @@
 import React from 'react';
+import { useProfileCopy } from '../lib/profileCopy';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, RefreshCw } from 'lucide-react';
 import { DeleteAccountButton } from '../components/ui/DeleteAccountModal';
@@ -7,17 +8,22 @@ import { ProfileInfoCard, ProfileTradesCard } from '../components/provider/profi
 import { ProfileSummaryCard } from '../components/provider/profile/ProfileSummaryCard';
 import { useProviderProfile } from '../components/provider/profile/useProviderProfile';
 import { useAuthStore } from '../store/useAuthStore';
+import { useProviderStore } from '../store/useProviderStore';
 
 export const ProviderProfilePage: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
   const profile = useProviderProfile();
+  const p9 = useProfileCopy();
+  // The server's current answer, not what was stored at sign-in.
+  const accountStatus = useProviderStore((s) => s.accountStatus);
+  const verifiedNow = (accountStatus ?? user?.status) === 'ACTIVE';
 
   return (
     <ProviderLayout>
       <div className="max-w-6xl mx-auto space-y-8 pb-12">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-          Mon profil
+          {p9.clientTitle}
         </h1>
 
         <form
@@ -33,7 +39,7 @@ export const ProviderProfilePage: React.FC = () => {
                 fullName={profile.fullName}
                 avatarUrl={profile.avatarUrl}
                 uploading={profile.uploading}
-                verified={user?.status === 'ACTIVE'}
+                verified={verifiedNow}
                 rating={profile.rating}
                 onPickAvatar={(file) => void profile.uploadAvatar(file)}
                 onRemoveAvatar={profile.removeAvatar}
@@ -74,7 +80,7 @@ export const ProviderProfilePage: React.FC = () => {
               className="px-5 py-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-2 hover:bg-slate-50 transition-colors"
             >
               <LogOut className="w-4 h-4 text-slate-500" />
-              <span>Déconnexion</span>
+              <span>{p9.logout}</span>
             </button>
 
             <button
@@ -85,10 +91,10 @@ export const ProviderProfilePage: React.FC = () => {
               {profile.saving ? (
                 <>
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>Enregistrement...</span>
+                  <span>{p9.saving}</span>
                 </>
               ) : (
-                <span>Enregistrer les modifications</span>
+                <span>{p9.save}</span>
               )}
             </button>
           </div>

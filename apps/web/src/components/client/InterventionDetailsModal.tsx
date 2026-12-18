@@ -62,6 +62,11 @@ export const InterventionDetailsModal: React.FC<{
       <dl>
         <Row label={d.date}>{when}</Row>
         {minutes !== null && <Row label={d.duration}>{d.minutes(minutes)}</Row>}
+        {completed && mission.declaredAmount != null && (
+          <Row label={d.amount}>
+            <span dir="ltr">{Number(mission.declaredAmount)} TND</span>
+          </Row>
+        )}
         <Row label={d.address}>
           <span className="flex items-start gap-2">
             <MapPin

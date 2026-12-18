@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { endServerSession } from '../services/session';
+import { useNotificationStore } from './useNotificationStore';
+import { useProviderStore } from './useProviderStore';
 
 export type UserRole = 'CLIENT' | 'PROVIDER' | 'ADMIN';
 export type AccountStatus = 'PENDING_VERIFICATION' | 'ACTIVE' | 'SUSPENDED_LOW_BALANCE' | 'BLOCKED' | 'REJECTED';
@@ -52,6 +54,9 @@ export const useAuthStore = create<AuthState>()(
         const { refreshToken } = get();
         if (refreshToken) endServerSession(refreshToken);
         set({ user: null, token: null, refreshToken: null, activeRole: 'CLIENT' });
+        useNotificationStore.getState().clearNotifications();
+        useNotificationStore.getState().showReview(null);
+        useProviderStore.getState().reset();
       },
     }),
     {

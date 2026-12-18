@@ -17,6 +17,8 @@ export function useMission(
   missionId: string | null,
   isCurrent: (status?: string | null) => boolean,
   onLoaded?: (mission: ApiMission) => void,
+  /** Also show the latest finished job that has no review yet, so the rating is not lost. */
+  reopenUnrated = false,
 ) {
   const [mission, setMission] = useState<ApiMission | null>(null);
   const [loading, setLoading] = useState(true);
@@ -34,7 +36,11 @@ export function useMission(
       if (!id) {
         const history = await api.get('/missions/history');
         const list: ApiMission[] = history.data.success && Array.isArray(history.data.data) ? history.data.data : [];
-        id = list.find((m) => isCurrent(m.status))?.id ?? lastIdRef.current;
+        id =
+          list.find((m) => isCurrent(m.status))?.id ??
+          lastIdRef.current ??
+          (reopenUnrated ? list.find((m) => m.status === 'COMPLETED' && !m.review)?.id : undefined) ??
+          null;
       }
       if (!id) {
         setMission(null);
@@ -51,7 +57,7 @@ export function useMission(
     } finally {
       setLoading(false);
     }
-  }, [missionId, isCurrent]);
+  }, [missionId, isCurrent, reopenUnrated]);
 
   useEffect(() => {
     setLoading(true);

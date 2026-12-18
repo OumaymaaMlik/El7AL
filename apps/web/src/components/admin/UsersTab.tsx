@@ -38,7 +38,8 @@ export const UsersTab: React.FC = () => {
       message: status === 'BLOCKED' ? 'Le compte est bloqué.' : 'Le compte est réactivé.',
     });
     if (ok) {
-      setDetails({ ...user, status });
+      // The server may answer with another status (an unverified artisan is not made active), so close and reload.
+      setDetails(null);
       await reload();
     }
   };

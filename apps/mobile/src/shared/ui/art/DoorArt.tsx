@@ -3,7 +3,7 @@ import { Animated, Easing, LayoutChangeEvent, StyleSheet, View } from 'react-nat
 import Svg, { Defs, LinearGradient, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { ToolIcon } from './ToolIcon';
 import { keyframes, useLoop } from './useLoop';
-import { BuildKey, EASE, Envelope, FRAME_W, FlyingKey, LIME, styles } from './DoorParts';
+import { BuildKey, Envelope, FRAME_W, FlyingKey, LIME, styles } from './DoorParts';
 
 /**
  * The door scene at the top of Login and Forgot password, drawn and animated as in the El 7al prototype.
@@ -74,16 +74,12 @@ export function DoorArt({ mode, offset = 'center', teeth = 0, go = false, shake 
 
   const leafAngle =
     mode === 'loop'
-      ? keyframes(
-          loop,
-          [
-            [0, '0deg'],
-            [0.52, '0deg'],
-            [0.88, '74deg'],
-            [1, '74deg'],
-          ],
-          EASE,
-        )
+      ? keyframes(loop, [
+          [0, '0deg'],
+          [0.52, '0deg'],
+          [0.88, '74deg'],
+          [1, '74deg'],
+        ])
       : mode === 'opening'
         ? keyframes(opening, [
             [0, '0deg'],
